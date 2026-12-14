@@ -1,0 +1,6 @@
+{
+  "name": "Nexo — Virtual Assistant",
+  "description": "Asistente de chat web conectado a /api/chat con soporte para Ollama y Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

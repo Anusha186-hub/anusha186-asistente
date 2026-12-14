@@ -1,69 +1,2921 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <title>Mi asistente</title>
-  <style>
-    body { font-family: system-ui, sans-serif;
-           max-width: 700px; margin: 2rem auto; padding: 1rem; }
-    h1 { color: #1e40af; }
-    #chat { border: 1px solid #ddd; padding: 1rem;
-            height: 400px; overflow-y: auto;
-            background: #f9fafb; border-radius: 8px; }
-    .msg { margin: 0.5rem 0; padding: 0.6rem 0.9rem;
-           border-radius: 8px; max-width: 80%; }
-    .user { background: #1e40af; color: white;
-            margin-left: auto; text-align: right; }
-    .bot  { background: white; border: 1px solid #ddd; }
-    form { display: flex; margin-top: 1rem; gap: 0.5rem; }
-    input { flex: 1; padding: 0.6rem; border: 1px solid #ccc;
-            border-radius: 6px; }
-    button { padding: 0.6rem 1.2rem; background: #1e40af;
-             color: white; border: 0; border-radius: 6px; cursor: pointer; }
-  </style>
-</head>
-<body>
-  <h1>Mi asistente</h1>
-  <div id="chat"></div>
-  <form id="f">
-    <input id="q" placeholder="Pregunta algo..." autofocus>
-    <button>Enviar</button>
-  </form>
-<script>
-const chat = document.getElementById("chat");
-const f = document.getElementById("f");
-const q = document.getElementById("q");
-const historial = [];
-function burbuja(texto, clase) {
-  const d = document.createElement("div");
-  d.className = "msg " + clase;
-  d.textContent = texto;
-  chat.appendChild(d);
-  chat.scrollTop = chat.scrollHeight;
-  return d;
-}
-f.onsubmit = async (e) => {
-  e.preventDefault();
-  const pregunta = q.value.trim();
-  if (!pregunta) return;
-  burbuja(pregunta, "user");
-  historial.push({ role: "user", content: pregunta });
-  q.value = "";
-  const pensando = burbuja("Pensando...", "bot");
-  const r = await fetch("/api/chat", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "llama3.2:3b",
-      messages: historial,
-      stream: false
-    })
-  });
-  const data = await r.json();
-  const respuesta = data.message.content;
-  pensando.textContent = respuesta;
-  historial.push({ role: "assistant", content: respuesta });
-};
-</script>
-</body>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexo — Virtual Assistant</title>
+    <meta
+      name="description"
+      content="Customizable web chat assistant with bilingual English/Spanish support, nature backgrounds, local history, voice, and Ollama/Gemini integration."
+    />
+    <meta property="og:title" content="Nexo — Virtual Assistant" />
+    <meta
+      property="og:description"
+      content="Customizable web chat assistant with bilingual English/Spanish support, nature backgrounds, local history, voice, and Ollama/Gemini integration."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+        --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+        --bg-canvas: linear-gradient(145deg, #f8fafc 0%, #eef2ff 55%, #f1f5f9 100%);
+        --bg-overlay: rgba(248, 250, 252, 0.35);
+        --surface-sidebar: rgba(255, 255, 255, 0.88);
+        --surface-header: rgba(255, 255, 255, 0.8);
+        --surface-card: rgba(255, 255, 255, 0.92);
+        --surface-elevated: #ffffff;
+        --surface-subtle: rgba(15, 23, 42, 0.06);
+        --border-hairline: rgba(15, 23, 42, 0.11);
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: rgba(37, 99, 235, 0.12);
+        --accent-contrast: #ffffff;
+
+        --shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+        --radius-sm: 8px;
+        --radius-md: 12px;
+        --radius-lg: 18px;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      html[data-tone="dark"] {
+        --bg-overlay: rgba(11, 13, 46, 0.35);
+        --surface-sidebar: rgba(13, 15, 50, 0.84);
+        --surface-header: rgba(15, 18, 56, 0.76);
+        --surface-card: rgba(25, 28, 78, 0.82);
+        --surface-elevated: #141748;
+        --surface-subtle: rgba(196, 204, 255, 0.1);
+        --border-hairline: rgba(173, 182, 255, 0.17);
+        --text-primary: #f8fafc;
+        --text-secondary: #d2d7f2;
+        --text-muted: #98a2d4;
+        --shadow-soft: 0 4px 14px rgba(4, 6, 24, 0.34), 0 16px 38px rgba(4, 6, 24, 0.32);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: var(--font-body);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        overflow: hidden;
+      }
+
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .app-shell {
+        position: relative;
+        display: flex;
+        width: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background: var(--bg-canvas);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        transition: background 0.25s var(--ease), color 0.2s var(--ease);
+      }
+
+      .app-backdrop-image,
+      .app-backdrop-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        z-index: 0;
+        display: none;
+      }
+
+      .app-backdrop-image.visible,
+      .app-backdrop-svg.visible {
+        display: block;
+      }
+
+      .app-scrim {
+        position: absolute;
+        inset: 0;
+        background: var(--bg-overlay);
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* Sidebar */
+      .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(2px);
+        z-index: 30;
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        z-index: 40;
+        width: 272px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--surface-sidebar);
+        backdrop-filter: blur(18px);
+        border-right: 1px solid var(--border-hairline);
+        transition: transform 0.22s var(--ease);
+      }
+
+      .sidebar-header {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .brand-lockup {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 16px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--accent-contrast);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.16s var(--ease), transform 0.12s var(--ease), opacity 0.16s var(--ease);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--accent-hover);
+      }
+
+      .btn-primary:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 7px 12px;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+        background: var(--surface-card);
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.16s var(--ease), border-color 0.16s var(--ease);
+      }
+
+      .btn-ghost:hover {
+        background: var(--surface-subtle);
+      }
+
+      .btn-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+        background: var(--surface-card);
+        color: var(--text-secondary);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.16s var(--ease), color 0.16s var(--ease);
+      }
+
+      .btn-icon:hover {
+        background: var(--surface-subtle);
+        color: var(--text-primary);
+      }
+
+      .lang-switch {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        gap: 2px;
+        flex-shrink: 0;
+      }
+
+      .lang-btn {
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s var(--ease), color 0.15s var(--ease);
+      }
+
+      .lang-btn.active {
+        background: var(--accent);
+        color: var(--accent-contrast);
+      }
+
+      .sidebar-search {
+        padding: 12px 14px 8px;
+      }
+
+      .sidebar-search input {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-elevated);
+        font-size: 13px;
+        color: var(--text-primary);
+      }
+
+      .sidebar-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 6px 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .chat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+        transition: background 0.14s var(--ease), border-color 0.14s var(--ease);
+      }
+
+      .chat-item:hover {
+        background: var(--surface-subtle);
+      }
+
+      .chat-item.active {
+        background: var(--accent-soft);
+        border-color: var(--border-hairline);
+      }
+
+      .chat-item-main {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .chat-item-title {
+        font-size: 13px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--text-primary);
+      }
+
+      .chat-item-meta {
+        margin-top: 2px;
+        font-size: 11px;
+        color: var(--text-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .chat-item-delete {
+        border: 0;
+        background: transparent;
+        color: var(--text-muted);
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0.7;
+        flex-shrink: 0;
+      }
+
+      .chat-item-delete:hover {
+        opacity: 1;
+        background: var(--surface-subtle);
+        color: #dc2626;
+      }
+
+      .sidebar-footer {
+        padding: 12px 14px;
+        border-top: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .sidebar-footer-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      .sidebar-footer-row .btn-ghost {
+        flex: 1;
+        font-size: 12px;
+        padding: 6px 8px;
+      }
+
+      /* Main area */
+      .main-col {
+        position: relative;
+        z-index: 10;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .topbar {
+        height: 56px;
+        padding: 0 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: var(--surface-header);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border-hairline);
+        flex-shrink: 0;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .mobile-menu-btn {
+        display: none;
+      }
+
+      .topbar-meta {
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .topbar-meta .mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      /* Chat scroll container */
+      .chat-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px 16px 12px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .chat-inner {
+        width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Empty state */
+      .welcome-stage {
+        margin: auto 0;
+        padding: 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .welcome-hero {
+        padding: 26px 28px;
+        border-radius: var(--radius-lg);
+        background: var(--surface-card);
+        backdrop-filter: blur(18px);
+        border: 1px solid var(--border-hairline);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .welcome-kicker {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .welcome-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+
+      .welcome-subtitle {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text-secondary);
+        max-width: 60ch;
+      }
+
+      .starter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .starter-card {
+        padding: 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        backdrop-filter: blur(14px);
+        text-align: left;
+        cursor: pointer;
+        transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), background 0.16s var(--ease);
+      }
+
+      .starter-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+
+      .starter-card-title {
+        font-family: var(--font-display);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 6px;
+      }
+
+      .starter-card-desc {
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-secondary);
+      }
+
+      /* Messages */
+      .messages-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding-bottom: 12px;
+      }
+
+      .message-row {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .message-row.user {
+        align-items: flex-end;
+      }
+
+      .message-row.assistant {
+        align-items: flex-start;
+      }
+
+      .message-meta {
+        font-size: 11.5px;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .message-bubble {
+        max-width: min(86%, 680px);
+        padding: 13px 16px;
+        border-radius: var(--radius-md);
+        font-size: 15px;
+        line-height: 1.65;
+        word-break: break-word;
+      }
+
+      .message-row.user .message-bubble {
+        background: var(--accent);
+        color: var(--accent-contrast);
+        border-bottom-right-radius: 4px;
+        white-space: pre-wrap;
+      }
+
+      .message-row.assistant .message-bubble {
+        background: var(--surface-card);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border-hairline);
+        color: var(--text-primary);
+        border-bottom-left-radius: 4px;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .message-bubble p {
+        margin: 0 0 10px;
+      }
+
+      .message-bubble p:last-child {
+        margin-bottom: 0;
+      }
+
+      .message-bubble ul,
+      .message-bubble ol {
+        margin: 6px 0 10px;
+        padding-left: 20px;
+      }
+
+      .message-bubble li {
+        margin: 4px 0;
+      }
+
+      .message-bubble a {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .message-bubble code {
+        font-family: var(--font-mono);
+        font-size: 0.87em;
+        padding: 2px 5px;
+        border-radius: 5px;
+        background: var(--surface-subtle);
+      }
+
+      .code-block-wrap {
+        margin: 10px 0;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.94);
+        color: #e2e8f0;
+      }
+
+      .code-block-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: #94a3b8;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .code-copy-btn {
+        border: 0;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e2e8f0;
+        border-radius: 5px;
+        padding: 3px 8px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .code-copy-btn:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .code-block-wrap pre {
+        margin: 0;
+        padding: 12px;
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        line-height: 1.5;
+      }
+
+      .code-block-wrap pre code {
+        background: transparent;
+        padding: 0;
+        color: inherit;
+      }
+
+      .message-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .msg-action-btn {
+        border: 0;
+        background: var(--surface-card);
+        color: var(--text-secondary);
+        font-size: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        border: 1px solid var(--border-hairline);
+        cursor: pointer;
+        transition: background 0.14s var(--ease), color 0.14s var(--ease);
+      }
+
+      .msg-action-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--text-primary);
+      }
+
+      .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 2px;
+      }
+
+      .typing-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--text-muted);
+        animation: pulseDot 1.1s infinite ease-in-out;
+      }
+
+      .typing-dots span:nth-child(2) {
+        animation-delay: 0.18s;
+      }
+
+      .typing-dots span:nth-child(3) {
+        animation-delay: 0.36s;
+      }
+
+      @keyframes pulseDot {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: scale(0.85);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Composer */
+      .composer-wrap {
+        padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+        flex-shrink: 0;
+      }
+
+      .composer-box {
+        max-width: 780px;
+        margin: 0 auto;
+        background: var(--surface-card);
+        backdrop-filter: blur(18px);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-soft);
+        padding: 10px 12px;
+        transition: border-color 0.15s var(--ease);
+      }
+
+      .composer-box:focus-within {
+        border-color: var(--accent);
+      }
+
+      .composer-input {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        resize: none;
+        font-size: 16px;
+        line-height: 1.5;
+        min-height: 26px;
+        max-height: 160px;
+        padding: 4px;
+        outline: none;
+        color: var(--text-primary);
+      }
+
+      .composer-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .composer-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .composer-tools {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .tool-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.14s var(--ease), color 0.14s var(--ease);
+      }
+
+      .tool-toggle:hover {
+        background: var(--surface-subtle);
+        color: var(--text-primary);
+      }
+
+      .tool-toggle.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-color: var(--border-hairline);
+      }
+
+      /* Customizer Drawer */
+      .drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.45);
+        backdrop-filter: blur(3px);
+        z-index: 60;
+        justify-content: flex-end;
+      }
+
+      .drawer-backdrop.open {
+        display: flex;
+      }
+
+      .drawer-panel {
+        width: min(100vw, 440px);
+        height: 100%;
+        background: var(--surface-elevated);
+        color: var(--text-primary);
+        border-left: 1px solid var(--border-hairline);
+        display: flex;
+        flex-direction: column;
+        box-shadow: -8px 0 32px rgba(0, 0, 0, 0.24);
+      }
+
+      .drawer-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border-hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .drawer-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .drawer-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 10px 20px;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+
+      .tab-btn {
+        min-height: 36px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: var(--surface-subtle);
+        color: var(--text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .tab-btn.active {
+        background: var(--accent);
+        color: var(--accent-contrast);
+      }
+
+      .drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .field-hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.45;
+      }
+
+      .field-input,
+      .field-select,
+      .field-textarea {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        color: var(--text-primary);
+        font-size: 16px;
+      }
+
+      @media (min-width: 640px) {
+        .field-input,
+        .field-select,
+        .field-textarea {
+          font-size: 14px;
+        }
+      }
+
+      .field-input.mono {
+        font-family: var(--font-mono);
+      }
+
+      /* Nature Photo Gallery Cards */
+      .nature-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .nature-card {
+        position: relative;
+        height: 88px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        overflow: hidden;
+        padding: 0;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+      }
+
+      .nature-card:hover {
+        transform: translateY(-1px);
+      }
+
+      .nature-card.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+
+      .nature-card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .nature-card-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(2, 6, 23, 0.82), rgba(2, 6, 23, 0.15) 60%, transparent);
+      }
+
+      .nature-card-label {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        bottom: 8px;
+        font-family: var(--font-display);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .preset-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .preset-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        cursor: pointer;
+        text-align: left;
+        transition: border-color 0.14s var(--ease);
+      }
+
+      .preset-btn.active {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+
+      .preset-swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid var(--border-hairline);
+        flex-shrink: 0;
+      }
+
+      .preset-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+
+      .preset-sub {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .color-pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .color-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        font-size: 12.5px;
+      }
+
+      .color-box input[type="color"] {
+        width: 30px;
+        height: 26px;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .accent-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .accent-dot {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: transform 0.14s var(--ease);
+      }
+
+      .accent-dot:hover {
+        transform: scale(1.08);
+      }
+
+      .accent-dot.active {
+        border-color: var(--text-primary);
+        transform: scale(1.12);
+      }
+
+      .status-toast {
+        position: fixed;
+        top: 64px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 80;
+        padding: 8px 14px;
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--accent-contrast);
+        font-size: 12.5px;
+        font-weight: 600;
+        box-shadow: var(--shadow-soft);
+        display: none;
+      }
+
+      .status-toast.show {
+        display: block;
+      }
+
+      @media (max-width: 1023px) {
+        .sidebar {
+          position: fixed;
+          top: 0;
+          bottom: 0;
+          left: 0;
+          width: min(84vw, 300px);
+          transform: translateX(-100%);
+        }
+
+        .sidebar.open {
+          transform: translateX(0);
+        }
+
+        .mobile-menu-btn {
+          display: inline-flex;
+        }
+      }
+
+      @media (max-width: 639px) {
+        .topbar {
+          height: 50px;
+          padding: 0 12px;
+          gap: 8px;
+        }
+
+        .topbar-meta {
+          display: none;
+        }
+
+        .btn-ghost .btn-label-desktop {
+          display: none;
+        }
+
+        .starter-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .welcome-hero {
+          padding: 20px;
+        }
+
+        .message-bubble {
+          max-width: 94%;
+          font-size: 14.5px;
+        }
+
+        .tool-toggle .tool-label {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <svg
+        id="bg-twilight-svg"
+        class="app-backdrop-svg"
+        viewBox="0 0 1600 900"
+        preserveAspectRatio="xMidYMin slice"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="tw-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1f1e5a" />
+            <stop offset="28%" stop-color="#352b75" />
+            <stop offset="50%" stop-color="#694382" />
+            <stop offset="66%" stop-color="#c86847" />
+            <stop offset="76%" stop-color="#f2994a" />
+            <stop offset="100%" stop-color="#0d103a" />
+          </linearGradient>
+          <radialGradient id="tw-sun-glow" cx="56%" cy="54%" r="44%">
+            <stop offset="0%" stop-color="#ffd56b" stop-opacity="0.72" />
+            <stop offset="45%" stop-color="#ff863d" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#352b75" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="tw-peak-lit" x1="0%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#ffda6e" />
+            <stop offset="48%" stop-color="#ff9338" />
+            <stop offset="100%" stop-color="#d9442e" />
+          </linearGradient>
+          <linearGradient id="tw-peak-lit-soft" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffb85c" />
+            <stop offset="60%" stop-color="#eb633b" />
+            <stop offset="100%" stop-color="#9e3348" />
+          </linearGradient>
+          <linearGradient id="tw-peak-shadow" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#48317c" />
+            <stop offset="55%" stop-color="#271e5b" />
+            <stop offset="100%" stop-color="#141342" />
+          </linearGradient>
+          <linearGradient id="tw-peak-deep" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2e2366" />
+            <stop offset="100%" stop-color="#11133e" />
+          </linearGradient>
+          <linearGradient id="tw-lake" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#23225e" />
+            <stop offset="28%" stop-color="#282362" />
+            <stop offset="60%" stop-color="#141748" />
+            <stop offset="100%" stop-color="#0b0d31" />
+          </linearGradient>
+          <linearGradient id="tw-lake-glow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#282362" stop-opacity="0" />
+            <stop offset="35%" stop-color="#e36d45" stop-opacity="0.55" />
+            <stop offset="55%" stop-color="#ffb861" stop-opacity="0.72" />
+            <stop offset="76%" stop-color="#d95843" stop-opacity="0.45" />
+            <stop offset="100%" stop-color="#1c1c52" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="tw-bottom-fade" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#0d103a" stop-opacity="0" />
+            <stop offset="100%" stop-color="#0b0d30" stop-opacity="0.96" />
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="1600" height="900" fill="url(#tw-sky)" />
+        <rect width="1600" height="620" fill="url(#tw-sun-glow)" />
+
+        <!-- Stylized Twilight Cloud Banks -->
+        <g fill="#2b2766" opacity="0.78">
+          <circle cx="80" cy="60" r="140" />
+          <circle cx="230" cy="40" r="120" />
+          <circle cx="380" cy="70" r="110" />
+          <circle cx="520" cy="20" r="95" />
+          <circle cx="1140" cy="35" r="110" />
+          <circle cx="1290" cy="70" r="130" />
+          <circle cx="1460" cy="50" r="145" />
+          <circle cx="1580" cy="120" r="115" />
+        </g>
+        <g fill="#3e357c" opacity="0.62">
+          <circle cx="40" cy="175" r="110" />
+          <circle cx="195" cy="165" r="95" />
+          <circle cx="330" cy="190" r="85" />
+          <circle cx="1230" cy="150" r="95" />
+          <circle cx="1390" cy="175" r="115" />
+          <circle cx="1550" cy="210" r="105" />
+        </g>
+        <g fill="#5b468c" opacity="0.38">
+          <ellipse cx="210" cy="245" rx="220" ry="56" />
+          <ellipse cx="1390" cy="255" rx="230" ry="58" />
+        </g>
+
+        <!-- Distant Horizon Ridge -->
+        <polygon points="0,470 150,390 290,435 450,350 610,445 770,410 920,465 1600,385 1600,560 0,560" fill="#231c56" opacity="0.88" />
+
+        <!-- Left Mountain Slope -->
+        <polygon points="-40,560 120,350 280,450 430,320 570,560" fill="url(#tw-peak-shadow)" />
+        <polygon points="120,350 225,415 160,560 -40,560" fill="#171444" />
+        <polygon points="430,320 520,435 460,560 360,560" fill="url(#tw-peak-lit-soft)" opacity="0.82" />
+
+        <!-- Hero Sunlit Golden-Amber Mountain Range -->
+        <polygon points="460,560 760,145 1040,560" fill="url(#tw-peak-shadow)" />
+        <polygon points="760,145 895,335 815,435 760,560 620,560 690,340" fill="url(#tw-peak-lit)" />
+        <polygon points="760,145 690,340 620,560 460,560" fill="url(#tw-peak-shadow)" />
+        <polygon points="760,145 835,280 795,380 742,315" fill="#ffe17d" opacity="0.85" />
+
+        <!-- Secondary Right Peaks -->
+        <polygon points="820,560 1055,225 1320,560" fill="url(#tw-peak-deep)" />
+        <polygon points="1055,225 1175,380 1095,560 940,560" fill="url(#tw-peak-lit)" />
+        <polygon points="1055,225 940,560 820,560" fill="url(#tw-peak-shadow)" />
+
+        <polygon points="1160,560 1385,295 1620,475 1620,560" fill="url(#tw-peak-deep)" />
+        <polygon points="1385,295 1510,415 1445,560 1280,560" fill="url(#tw-peak-lit-soft)" />
+
+        <!-- Foreground Ridge & Pine Forest Silhouettes -->
+        <polygon points="0,535 280,505 560,545 890,520 1220,545 1600,505 1600,575 0,575" fill="#11133f" />
+        <g fill="#0c0f36">
+          <polygon points="40,540 52,492 64,540" />
+          <polygon points="72,538 86,478 100,538" />
+          <polygon points="108,542 120,498 132,542" />
+          <polygon points="155,540 170,482 185,540" />
+          <polygon points="210,542 222,495 234,542" />
+          <polygon points="265,544 278,490 291,544" />
+          <polygon points="340,548 352,504 364,548" />
+          <polygon points="415,550 426,510 437,550" />
+          <polygon points="1060,548 1072,506 1084,548" />
+          <polygon points="1115,546 1129,496 1143,546" />
+          <polygon points="1175,548 1188,502 1201,548" />
+          <polygon points="1245,544 1260,488 1275,544" />
+          <polygon points="1315,542 1330,482 1345,542" />
+          <polygon points="1390,540 1406,475 1422,540" />
+          <polygon points="1465,538 1480,482 1495,538" />
+          <polygon points="1535,536 1552,472 1569,536" />
+        </g>
+
+        <!-- Twilight Lake & Warm Peak Reflection -->
+        <rect x="0" y="560" width="1600" height="340" fill="url(#tw-lake)" />
+        <ellipse cx="820" cy="605" rx="460" ry="42" fill="url(#tw-lake-glow)" />
+        <ellipse cx="835" cy="645" rx="310" ry="18" fill="url(#tw-lake-glow)" opacity="0.58" />
+
+        <!-- Rocky Indigo Foreground Shores -->
+        <polygon points="0,610 185,638 410,672 280,740 0,725" fill="#13164a" />
+        <polygon points="0,675 240,715 495,775 0,835" fill="#0d1038" />
+        <polygon points="1600,600 1340,635 1120,690 1380,750 1600,735" fill="#13164a" />
+        <polygon points="1600,675 1280,720 980,795 1600,850" fill="#0d1038" />
+
+        <!-- Smooth blend into deep midnight page body -->
+        <rect x="0" y="650" width="1600" height="250" fill="url(#tw-bottom-fade)" />
+      </svg>
+      <img
+        id="bg-image"
+        class="app-backdrop-image"
+        alt="Selected assistant backdrop"
+        referrerpolicy="no-referrer"
+      />
+      <div id="bg-scrim" class="app-scrim" aria-hidden="true"></div>
+      <div id="toast" class="status-toast" role="status" aria-live="polite"></div>
+
+      <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+      <aside id="sidebar" class="sidebar" aria-label="Conversation history">
+        <div class="sidebar-header">
+          <span class="brand-lockup" id="brand-name">Nexo</span>
+          <button type="button" id="new-chat-btn" class="btn-primary" style="min-height: 36px; padding: 6px 12px;">
+            + New
+          </button>
+        </div>
+
+        <div class="sidebar-search">
+          <input id="search-chats" type="search" placeholder="Search conversations..." />
+        </div>
+
+        <div id="chat-list" class="sidebar-list"></div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-row">
+            <button type="button" id="export-md-btn" class="btn-ghost">Export .md</button>
+            <button type="button" id="clear-chats-btn" class="btn-ghost">Clear all</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button type="button" id="menu-btn" class="btn-icon mobile-menu-btn" aria-label="Open sidebar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+            <span class="brand-lockup" id="topbar-title">Nexo</span>
+            <span class="topbar-meta" id="topbar-meta">
+              <span class="mono" id="active-model-label">llama3.2:3b</span>
+              <span aria-hidden="true"> · </span>
+              <span id="active-bg-label">Mountain</span>
+            </span>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="lang-switch" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+              <button type="button" class="lang-btn" data-lang="es">ES</button>
+            </div>
+
+            <button type="button" id="open-bg-btn" class="btn-ghost">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span id="bg-btn-label">Background</span>
+            </button>
+
+            <button type="button" id="open-model-btn" class="btn-ghost">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="4" y1="21" x2="4" y2="14"></line>
+                <line x1="4" y1="10" x2="4" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12" y2="3"></line>
+                <line x1="20" y1="21" x2="20" y2="16"></line>
+                <line x1="20" y1="12" x2="20" y2="3"></line>
+                <line x1="1" y1="14" x2="7" y2="14"></line>
+                <line x1="9" y1="8" x2="15" y2="8"></line>
+                <line x1="17" y1="16" x2="23" y2="16"></line>
+              </svg>
+              <span class="btn-label-desktop" id="settings-btn-label">Settings</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="chat-scroll" id="chat-scroll">
+          <div class="chat-inner" id="chat-inner"></div>
+        </main>
+
+        <footer class="composer-wrap">
+          <form id="chat-form" class="composer-box">
+            <textarea
+              id="prompt-input"
+              class="composer-input"
+              rows="1"
+              placeholder="Ask anything or use the microphone..."
+              autofocus
+            ></textarea>
+            <div class="composer-bar">
+              <div class="composer-tools">
+                <button type="button" id="mic-btn" class="tool-toggle">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="22"></line>
+                  </svg>
+                  <span class="tool-label" id="mic-label">Voice</span>
+                </button>
+                <button type="button" id="tts-toggle-btn" class="tool-toggle">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                  </svg>
+                  <span class="tool-label" id="tts-label">Read aloud</span>
+                </button>
+                <button type="button" id="stop-tts-btn" class="tool-toggle" style="display: none;">
+                  <span id="mute-label">Mute</span>
+                </button>
+              </div>
+              <button type="submit" id="send-btn" class="btn-primary" disabled>
+                <span id="send-label">Send</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <line x1="12" y1="19" x2="12" y2="5"></line>
+                  <polyline points="5 12 12 5 19 12"></polyline>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </footer>
+      </div>
+
+      <!-- Customizer Drawer -->
+      <div id="drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+        <div class="drawer-panel">
+          <div class="drawer-head">
+            <h2 id="drawer-title" class="drawer-title">Customize</h2>
+            <button type="button" id="close-drawer-btn" class="btn-icon" aria-label="Close">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+
+          <div class="drawer-tabs">
+            <button type="button" id="tab-btn-bg" class="tab-btn active" data-tab="background">Background</button>
+            <button type="button" id="tab-btn-ai" class="tab-btn" data-tab="assistant">Model & Prompt</button>
+          </div>
+
+          <div id="tab-background" class="drawer-body">
+            <div class="field-group">
+              <span class="field-label" id="lbl-nature-scenes">Nature backgrounds</span>
+              <div id="nature-grid" class="nature-grid"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="lbl-color-presets">Solid & gradient themes</span>
+              <div id="preset-grid" class="preset-grid"></div>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="lbl-custom-grad">Custom gradient</span>
+              <div class="color-pair">
+                <label class="color-box">
+                  <span id="lbl-color-a">Color A</span>
+                  <input type="color" id="custom-color-a" value="#0f172a" />
+                </label>
+                <label class="color-box">
+                  <span id="lbl-color-b">Color B</span>
+                  <input type="color" id="custom-color-b" value="#1e3a8a" />
+                </label>
+              </div>
+              <button type="button" id="apply-gradient-btn" class="btn-ghost" style="width: 100%;">
+                Apply custom gradient
+              </button>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="lbl-upload-img">Upload custom image</span>
+              <input type="file" id="bg-file-input" accept="image/*" class="field-input" />
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                <label for="bg-dim-range" class="field-hint">
+                  <span id="lbl-scrim">Backdrop dim</span>: <span id="bg-dim-val">25%</span>
+                </label>
+                <button type="button" id="clear-bg-img-btn" class="btn-ghost" style="min-height: 32px; padding: 4px 10px; font-size: 12px;">
+                  Remove image
+                </button>
+              </div>
+              <input type="range" id="bg-dim-range" min="10" max="85" step="5" value="25" />
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" id="lbl-accent">Accent color</span>
+              <div id="accent-row" class="accent-row"></div>
+            </div>
+          </div>
+
+          <div id="tab-assistant" class="drawer-body" style="display: none;">
+            <div class="field-group">
+              <label for="drawer-lang-select" class="field-label" id="lbl-app-lang">Interface language</label>
+              <select id="drawer-lang-select" class="field-select">
+                <option value="en">English</option>
+                <option value="es">Español</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="assistant-name-input" class="field-label" id="lbl-assistant-name">Assistant name</label>
+              <input id="assistant-name-input" type="text" class="field-input" placeholder="Nexo" />
+            </div>
+
+            <div class="field-group">
+              <label for="model-select" class="field-label" id="lbl-active-model">Active model</label>
+              <select id="model-select" class="field-select">
+                <option value="llama3.2:3b">llama3.2:3b (Ollama default)</option>
+                <option value="gemini-4-hydrogen">gemini-4-hydrogen (Balanced)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast)</option>
+                <option value="mistral">mistral (Ollama)</option>
+                <option value="qwen2.5:7b">qwen2.5:7b (Ollama)</option>
+              </select>
+              <input
+                id="model-custom-input"
+                type="text"
+                class="field-input mono"
+                placeholder="Or enter a custom model name..."
+              />
+              <span class="field-hint" id="lbl-model-hint">
+                If OLLAMA_BASE_URL is not configured on the server, chat requests automatically use Gemini.
+              </span>
+            </div>
+
+            <div class="field-group">
+              <label for="system-prompt-input" class="field-label" id="lbl-system-prompt">System instructions</label>
+              <textarea
+                id="system-prompt-input"
+                rows="4"
+                class="field-textarea"
+                placeholder="Define how your assistant should respond..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const STORAGE_KEY = "mi_asistente_state_v6";
+        const FALLBACK_KEYS = ["mi_asistente_state_v5", "mi_asistente_state_v4", "mi_asistente_state_v3"];
+
+        const I18N = {
+          en: {
+            defaultName: "Nexo",
+            newChatTitle: "New conversation",
+            newBtn: "+ New",
+            searchPlaceholder: "Search conversations...",
+            noMatches: "No matching conversations.",
+            exportMd: "Export .md",
+            clearAll: "Clear all",
+            confirmClear: "Confirm?",
+            bgBtn: "Background",
+            settingsBtn: "Settings",
+            composerPlaceholder: "Ask anything or use the microphone...",
+            voiceBtn: "Voice",
+            listeningBtn: "Listening...",
+            readAloudBtn: "Read aloud",
+            muteBtn: "Mute",
+            sendBtn: "Send",
+            drawerTitle: "Customize",
+            tabBg: "Background",
+            tabAi: "Model & Language",
+            natureScenes: "Nature scenes",
+            colorPresets: "Solid & gradient themes",
+            customGrad: "Custom gradient",
+            colorA: "Color A",
+            colorB: "Color B",
+            applyGrad: "Apply custom gradient",
+            uploadImg: "Upload custom image",
+            scrimLabel: "Backdrop dim",
+            removeImg: "Remove image",
+            accentLabel: "Accent color",
+            appLangLabel: "Interface language",
+            assistantNameLabel: "Assistant name",
+            activeModelLabel: "Active model",
+            modelPlaceholder: "Or enter a custom model name...",
+            modelHint: "If OLLAMA_BASE_URL is not set on the server, requests automatically use Gemini.",
+            systemPromptLabel: "System instructions",
+            systemPromptPlaceholder: "Define how your assistant should respond...",
+            defaultSystemPrompt: "You are a helpful, clear virtual assistant. Always respond in the user's language.",
+            welcomeKicker: "Saved locally",
+            welcomeTitle: "How can I help you today?",
+            welcomeSubtitle: "Switch between English and Spanish anytime, pick a nature background (flowers, waterfall, mountain, snow, cloud, trees), or start with a prompt below.",
+            you: "You",
+            listenAction: "Listen",
+            copyAction: "Copy",
+            codeCopy: "Copy",
+            codeCopied: "Code copied",
+            replyCopied: "Reply copied",
+            nothingToExport: "No messages to export.",
+            exportedToast: "Conversation exported",
+            clearedToast: "History cleared",
+            gradApplied: "Custom gradient applied",
+            imgSaved: "Background image saved",
+            imgRemoved: "Custom image removed",
+            autoReadOn: "Auto-read enabled",
+            autoReadOff: "Auto-read disabled",
+            ttsUnsupported: "Your browser does not support speech synthesis.",
+            micUnsupported: "Your browser does not support voice dictation.",
+            serverError: "Could not get a response from the server.",
+            connectionError: "Connection error with the server.",
+            darkTone: "Dark",
+            lightTone: "Light",
+            customGradLabel: "Custom gradient",
+            customImgLabel: "Custom image",
+            langSwitched: "Language set to English",
+            msgsLabel: "msgs",
+            starters: [
+              {
+                title: "Explain a concept",
+                prompt: "Explain clearly with practical examples how Docker Compose works.",
+              },
+              {
+                title: "Improve my code",
+                prompt: "Give me 5 best practices for structuring a clean REST API with Express.",
+              },
+              {
+                title: "Plan & organize",
+                prompt: "Create a structured weekly study plan for learning modern web development.",
+              },
+              {
+                title: "Design inspiration",
+                prompt: "Suggest accessible color palettes with high contrast for a modern web app.",
+              },
+            ],
+          },
+          es: {
+            defaultName: "Mi asistente",
+            newChatTitle: "Nueva conversación",
+            newBtn: "+ Nuevo",
+            searchPlaceholder: "Buscar conversaciones...",
+            noMatches: "No hay conversaciones que coincidan.",
+            exportMd: "Exportar .md",
+            clearAll: "Borrar todo",
+            confirmClear: "¿Confirmar?",
+            bgBtn: "Fondo",
+            settingsBtn: "Ajustes",
+            composerPlaceholder: "Escribe tu pregunta o usa el micrófono...",
+            voiceBtn: "Voz",
+            listeningBtn: "Escuchando...",
+            readAloudBtn: "Lectura",
+            muteBtn: "Silenciar",
+            sendBtn: "Enviar",
+            drawerTitle: "Personalizar",
+            tabBg: "Fondo y color",
+            tabAi: "Modelo e idioma",
+            natureScenes: "Escenas de naturaleza",
+            colorPresets: "Temas sólidos y degradados",
+            customGrad: "Degradado personalizado",
+            colorA: "Color A",
+            colorB: "Color B",
+            applyGrad: "Aplicar degradado",
+            uploadImg: "Subir imagen propia",
+            scrimLabel: "Oscurecer fondo",
+            removeImg: "Quitar imagen",
+            accentLabel: "Color de acento",
+            appLangLabel: "Idioma de la interfaz",
+            assistantNameLabel: "Nombre del asistente",
+            activeModelLabel: "Modelo activo",
+            modelPlaceholder: "O escribe el nombre del modelo...",
+            modelHint: "Si OLLAMA_BASE_URL no está definido en el servidor, las consultas usan Gemini automáticamente.",
+            systemPromptLabel: "Instrucciones del sistema",
+            systemPromptPlaceholder: "Define cómo debe responder tu asistente...",
+            defaultSystemPrompt: "Eres un asistente virtual útil, claro y directo. Responde en el idioma del usuario.",
+            welcomeKicker: "Guardado localmente",
+            welcomeTitle: "¿En qué puedo ayudarte hoy?",
+            welcomeSubtitle: "Cambia entre inglés y español cuando quieras, elige un fondo natural (flores, cascada, montaña, nieve, nubes, árboles) o empieza con una sugerencia.",
+            you: "Tú",
+            listenAction: "Escuchar",
+            copyAction: "Copiar",
+            codeCopy: "Copiar",
+            codeCopied: "Código copiado",
+            replyCopied: "Respuesta copiada",
+            nothingToExport: "No hay mensajes para exportar.",
+            exportedToast: "Conversación exportada",
+            clearedToast: "Historial borrado",
+            gradApplied: "Degradado aplicado",
+            imgSaved: "Imagen de fondo guardada",
+            imgRemoved: "Imagen quitada",
+            autoReadOn: "Lectura automática activada",
+            autoReadOff: "Lectura automática desactivada",
+            ttsUnsupported: "Tu navegador no soporta lectura por voz.",
+            micUnsupported: "Tu navegador no soporta dictado por voz.",
+            serverError: "No se pudo obtener respuesta del servidor.",
+            connectionError: "Error de conexión con el servidor.",
+            darkTone: "Oscuro",
+            lightTone: "Claro",
+            customGradLabel: "Degradado propio",
+            customImgLabel: "Imagen propia",
+            langSwitched: "Idioma cambiado a Español",
+            msgsLabel: "msgs",
+            starters: [
+              {
+                title: "Explicar un concepto",
+                prompt: "Explícame de forma sencilla y con ejemplos cómo funciona Docker Compose.",
+              },
+              {
+                title: "Mejorar mi código",
+                prompt: "Dame 5 buenas prácticas para estructurar una API REST limpia con Express.",
+              },
+              {
+                title: "Planificar y organizar",
+                prompt: "Crea un plan de estudio semanal para aprender desarrollo web moderno.",
+              },
+              {
+                title: "Ideas de diseño",
+                prompt: "Sugiere paletas de colores accesibles y con buen contraste para una app web.",
+              },
+            ],
+          },
+        };
+
+        const TWILIGHT_THUMB_SVG =
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#23205e"/><stop offset="55%" stop-color="#6d4382"/><stop offset="80%" stop-color="#f09248"/><stop offset="100%" stop-color="#0e103b"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd56b"/><stop offset="100%" stop-color="#e35433"/></linearGradient></defs><rect width="320" height="180" fill="url(#s)"/><polygon points="90,120 155,34 220,120" fill="#2c2163"/><polygon points="155,34 185,78 158,120 128,120" fill="url(#p)"/><polygon points="175,120 225,52 280,120" fill="#1d184f"/><polygon points="225,52 250,86 232,120 202,120" fill="url(#p)"/><rect y="120" width="320" height="60" fill="#101342"/><ellipse cx="165" cy="134" rx="85" ry="12" fill="#f2894b" opacity="0.55"/></svg>'
+          );
+
+        const NATURE_BACKGROUNDS = [
+          {
+            id: "twilight",
+            en: "Twilight Peaks",
+            es: "Cumbres Crepúsculo",
+            isSvg: true,
+            src: TWILIGHT_THUMB_SVG,
+            fallback: "linear-gradient(180deg, #23205e 0%, #3d2c77 45%, #111442 100%)",
+          },
+          {
+            id: "flowers",
+            en: "Flowers",
+            es: "Flores",
+            src: "/src/assets/images/bg_flowers_meadow_1797265897143.jpg",
+            fallback: "linear-gradient(135deg, #365314, #a21caf)",
+          },
+          {
+            id: "waterfall",
+            en: "Waterfall",
+            es: "Cascada",
+            src: "/src/assets/images/bg_waterfall_mist_1797265897657.jpg",
+            fallback: "linear-gradient(135deg, #064e3b, #0f766e)",
+          },
+          {
+            id: "mountain",
+            en: "Mountain",
+            es: "Montaña",
+            src: "/src/assets/images/bg_mountain_peaks_1797265897187.jpg",
+            fallback: "linear-gradient(135deg, #1e293b, #ea580c)",
+          },
+          {
+            id: "snow",
+            en: "Snow",
+            es: "Nieve",
+            src: "/src/assets/images/bg_snow_winter_1797265898057.jpg",
+            fallback: "linear-gradient(135deg, #334155, #94a3b8)",
+          },
+          {
+            id: "cloud",
+            en: "Cloud",
+            es: "Nubes",
+            src: "/src/assets/images/bg_cloud_sky_1797265899934.jpg",
+            fallback: "linear-gradient(135deg, #0369a1, #f59e0b)",
+          },
+          {
+            id: "trees",
+            en: "Trees",
+            es: "Árboles",
+            src: "/src/assets/images/bg_trees_forest_1797265900677.jpg",
+            fallback: "linear-gradient(135deg, #052e16, #15803d)",
+          },
+        ];
+
+        const BG_PRESETS = [
+          {
+            id: "mist",
+            en: "Light Mist",
+            es: "Brisa clara",
+            tone: "light",
+            swatch: "linear-gradient(135deg, #f8fafc, #dbeafe)",
+            css: "radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.16), transparent 45%), linear-gradient(145deg, #f8fafc 0%, #eff6ff 100%)",
+          },
+          {
+            id: "ivory",
+            en: "Warm Paper",
+            es: "Papel cálido",
+            tone: "light",
+            swatch: "linear-gradient(135deg, #fafaf9, #fef3c7)",
+            css: "radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.12), transparent 45%), linear-gradient(145deg, #fafaf9 0%, #f5f5f4 100%)",
+          },
+          {
+            id: "midnight",
+            en: "Indigo Night",
+            es: "Noche Índigo",
+            tone: "dark",
+            swatch: "linear-gradient(135deg, #0c0e34, #28246b)",
+            css: "radial-gradient(circle at 55% 15%, rgba(232, 92, 55, 0.22), transparent 45%), radial-gradient(circle at 18% 20%, rgba(79, 70, 229, 0.36), transparent 52%), linear-gradient(170deg, #13164a 0%, #0b0d31 100%)",
+          },
+          {
+            id: "ocean",
+            en: "Deep Ocean",
+            es: "Océano Profundo",
+            tone: "dark",
+            swatch: "linear-gradient(135deg, #061824, #0f3a4a)",
+            css: "radial-gradient(circle at 20% 20%, rgba(20, 184, 166, 0.28), transparent 48%), linear-gradient(150deg, #04131c 0%, #0b2533 100%)",
+          },
+        ];
+
+        const ACCENTS = [
+          { id: "ember", en: "Ember", es: "Ámbar Coral", color: "#e64833", hover: "#cf3723", soft: "rgba(230, 72, 51, 0.18)" },
+          { id: "cobalt", en: "Cobalt", es: "Cobalto", color: "#2563eb", hover: "#1d4ed8", soft: "rgba(37, 99, 235, 0.16)" },
+          { id: "emerald", en: "Emerald", es: "Esmeralda", color: "#059669", hover: "#047857", soft: "rgba(5, 150, 105, 0.16)" },
+          { id: "indigo", en: "Indigo", es: "Índigo", color: "#4f46e5", hover: "#4338ca", soft: "rgba(79, 70, 229, 0.18)" },
+          { id: "amber", en: "Amber", es: "Dorado", color: "#d97706", hover: "#b45309", soft: "rgba(217, 119, 6, 0.18)" },
+        ];
+
+        function uid() {
+          return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        }
+
+        function defaultState() {
+          const initialId = uid();
+          return {
+            lang: "en",
+            assistantName: "Nexo",
+            model: "llama3.2:3b",
+            systemPrompt: "",
+            bgMode: "nature",
+            bgNatureId: "twilight",
+            bgPresetId: "midnight",
+            customColorA: "#16194f",
+            customColorB: "#0b0d31",
+            bgImageData: "",
+            bgDim: 25,
+            accentId: "ember",
+            autoRead: false,
+            activeChatId: initialId,
+            chats: [
+              {
+                id: initialId,
+                title: I18N.en.newChatTitle,
+                updatedAt: Date.now(),
+                messages: [],
+              },
+            ],
+          };
+        }
+
+        function loadState() {
+          const base = defaultState();
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              const merged = { ...base, ...parsed };
+              if (merged.lang !== "en" && merged.lang !== "es") merged.lang = "en";
+              if (!Array.isArray(merged.chats) || merged.chats.length === 0) {
+                merged.chats = base.chats;
+                merged.activeChatId = base.activeChatId;
+              }
+              if (!merged.chats.some((c) => c.id === merged.activeChatId)) {
+                merged.activeChatId = merged.chats[0].id;
+              }
+              return merged;
+            }
+            for (const key of FALLBACK_KEYS) {
+              const prevRaw = localStorage.getItem(key);
+              if (prevRaw) {
+                const prev = JSON.parse(prevRaw);
+                if (Array.isArray(prev.chats) && prev.chats.length > 0) {
+                  base.chats = prev.chats;
+                  base.activeChatId = prev.activeChatId || prev.chats[0].id;
+                }
+                if (prev.lang === "en" || prev.lang === "es") base.lang = prev.lang;
+                if (prev.model) base.model = prev.model;
+                if (prev.assistantName) base.assistantName = prev.assistantName;
+                if (prev.systemPrompt) base.systemPrompt = prev.systemPrompt;
+                break;
+              }
+            }
+            return base;
+          } catch {
+            return base;
+          }
+        }
+
+        let state = loadState();
+        let isSending = false;
+        let searchQuery = "";
+        let confirmClearArmed = false;
+        let recognition = null;
+        let isListening = false;
+
+        const t = () => I18N[state.lang] || I18N.en;
+
+        const els = {
+          bgTwilightSvg: document.getElementById("bg-twilight-svg"),
+          bgImage: document.getElementById("bg-image"),
+          bgScrim: document.getElementById("bg-scrim"),
+          toast: document.getElementById("toast"),
+          sidebar: document.getElementById("sidebar"),
+          sidebarBackdrop: document.getElementById("sidebar-backdrop"),
+          menuBtn: document.getElementById("menu-btn"),
+          newChatBtn: document.getElementById("new-chat-btn"),
+          searchChats: document.getElementById("search-chats"),
+          chatList: document.getElementById("chat-list"),
+          exportMdBtn: document.getElementById("export-md-btn"),
+          clearChatsBtn: document.getElementById("clear-chats-btn"),
+          brandName: document.getElementById("brand-name"),
+          topbarTitle: document.getElementById("topbar-title"),
+          activeModelLabel: document.getElementById("active-model-label"),
+          activeBgLabel: document.getElementById("active-bg-label"),
+          bgBtnLabel: document.getElementById("bg-btn-label"),
+          settingsBtnLabel: document.getElementById("settings-btn-label"),
+          chatScroll: document.getElementById("chat-scroll"),
+          chatInner: document.getElementById("chat-inner"),
+          chatForm: document.getElementById("chat-form"),
+          promptInput: document.getElementById("prompt-input"),
+          sendBtn: document.getElementById("send-btn"),
+          sendLabel: document.getElementById("send-label"),
+          micBtn: document.getElementById("mic-btn"),
+          micLabel: document.getElementById("mic-label"),
+          ttsToggleBtn: document.getElementById("tts-toggle-btn"),
+          ttsLabel: document.getElementById("tts-label"),
+          stopTtsBtn: document.getElementById("stop-tts-btn"),
+          muteLabel: document.getElementById("mute-label"),
+          drawerBackdrop: document.getElementById("drawer-backdrop"),
+          drawerTitle: document.getElementById("drawer-title"),
+          tabBtnBg: document.getElementById("tab-btn-bg"),
+          tabBtnAi: document.getElementById("tab-btn-ai"),
+          openBgBtn: document.getElementById("open-bg-btn"),
+          openModelBtn: document.getElementById("open-model-btn"),
+          closeDrawerBtn: document.getElementById("close-drawer-btn"),
+          tabBackground: document.getElementById("tab-background"),
+          tabAssistant: document.getElementById("tab-assistant"),
+          natureGrid: document.getElementById("nature-grid"),
+          presetGrid: document.getElementById("preset-grid"),
+          customColorA: document.getElementById("custom-color-a"),
+          customColorB: document.getElementById("custom-color-b"),
+          applyGradientBtn: document.getElementById("apply-gradient-btn"),
+          bgFileInput: document.getElementById("bg-file-input"),
+          bgDimRange: document.getElementById("bg-dim-range"),
+          bgDimVal: document.getElementById("bg-dim-val"),
+          clearBgImgBtn: document.getElementById("clear-bg-img-btn"),
+          accentRow: document.getElementById("accent-row"),
+          drawerLangSelect: document.getElementById("drawer-lang-select"),
+          assistantNameInput: document.getElementById("assistant-name-input"),
+          modelSelect: document.getElementById("model-select"),
+          modelCustomInput: document.getElementById("model-custom-input"),
+          systemPromptInput: document.getElementById("system-prompt-input"),
+          lblNatureScenes: document.getElementById("lbl-nature-scenes"),
+          lblColorPresets: document.getElementById("lbl-color-presets"),
+          lblCustomGrad: document.getElementById("lbl-custom-grad"),
+          lblColorA: document.getElementById("lbl-color-a"),
+          lblColorB: document.getElementById("lbl-color-b"),
+          lblUploadImg: document.getElementById("lbl-upload-img"),
+          lblScrim: document.getElementById("lbl-scrim"),
+          lblAccent: document.getElementById("lbl-accent"),
+          lblAppLang: document.getElementById("lbl-app-lang"),
+          lblAssistantName: document.getElementById("lbl-assistant-name"),
+          lblActiveModel: document.getElementById("lbl-active-model"),
+          lblModelHint: document.getElementById("lbl-model-hint"),
+          lblSystemPrompt: document.getElementById("lbl-system-prompt"),
+        };
+
+        function saveState() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch {
+            // ignore quota errors
+          }
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+          els.toast.textContent = msg;
+          els.toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            els.toast.classList.remove("show");
+          }, 2600);
+        }
+
+        function hexLuminance(hex) {
+          const clean = hex.replace("#", "");
+          if (clean.length !== 6) return 0.2;
+          const r = parseInt(clean.slice(0, 2), 16) / 255;
+          const g = parseInt(clean.slice(2, 4), 16) / 255;
+          const b = parseInt(clean.slice(4, 6), 16) / 255;
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+
+        function applyLanguageTexts() {
+          const copy = t();
+          document.documentElement.lang = state.lang;
+          document.querySelectorAll(".lang-btn").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-lang") === state.lang);
+          });
+          els.newChatBtn.textContent = copy.newBtn;
+          els.searchChats.placeholder = copy.searchPlaceholder;
+          els.exportMdBtn.textContent = copy.exportMd;
+          if (!confirmClearArmed) {
+            els.clearChatsBtn.textContent = copy.clearAll;
+          }
+          els.bgBtnLabel.textContent = copy.bgBtn;
+          els.settingsBtnLabel.textContent = copy.settingsBtn;
+          els.promptInput.placeholder = copy.composerPlaceholder;
+          els.micLabel.textContent = isListening ? copy.listeningBtn : copy.voiceBtn;
+          els.ttsLabel.textContent = copy.readAloudBtn;
+          els.muteLabel.textContent = copy.muteBtn;
+          els.sendLabel.textContent = copy.sendBtn;
+          els.drawerTitle.textContent = copy.drawerTitle;
+          els.tabBtnBg.textContent = copy.tabBg;
+          els.tabBtnAi.textContent = copy.tabAi;
+          els.lblNatureScenes.textContent = copy.natureScenes;
+          els.lblColorPresets.textContent = copy.colorPresets;
+          els.lblCustomGrad.textContent = copy.customGrad;
+          els.lblColorA.textContent = copy.colorA;
+          els.lblColorB.textContent = copy.colorB;
+          els.applyGradientBtn.textContent = copy.applyGrad;
+          els.lblUploadImg.textContent = copy.uploadImg;
+          els.lblScrim.textContent = copy.scrimLabel;
+          els.clearBgImgBtn.textContent = copy.removeImg;
+          els.lblAccent.textContent = copy.accentLabel;
+          els.lblAppLang.textContent = copy.appLangLabel;
+          els.lblAssistantName.textContent = copy.assistantNameLabel;
+          els.lblActiveModel.textContent = copy.activeModelLabel;
+          els.modelCustomInput.placeholder = copy.modelPlaceholder;
+          els.lblModelHint.textContent = copy.modelHint;
+          els.lblSystemPrompt.textContent = copy.systemPromptLabel;
+          els.systemPromptInput.placeholder = copy.systemPromptPlaceholder;
+          els.drawerLangSelect.value = state.lang;
+        }
+
+        function applyAppearance() {
+          const copy = t();
+          const accent = ACCENTS.find((a) => a.id === state.accentId) || ACCENTS[0];
+          const root = document.documentElement;
+          root.style.setProperty("--accent", accent.color);
+          root.style.setProperty("--accent-hover", accent.hover);
+          root.style.setProperty("--accent-soft", accent.soft);
+
+          let tone = "dark";
+          let bgLabel = copy.customGradLabel;
+          const alpha = Math.min(0.85, Math.max(0.1, (state.bgDim ?? 25) / 100));
+
+          if (state.bgMode === "nature") {
+            const nat = NATURE_BACKGROUNDS.find((n) => n.id === state.bgNatureId) || NATURE_BACKGROUNDS[0];
+            if (nat.isSvg) {
+              els.bgTwilightSvg.classList.add("visible");
+              els.bgImage.classList.remove("visible");
+              els.bgImage.removeAttribute("src");
+            } else {
+              els.bgTwilightSvg.classList.remove("visible");
+              els.bgImage.src = nat.src;
+              els.bgImage.alt = nat[state.lang];
+              els.bgImage.classList.add("visible");
+            }
+            root.style.setProperty("--bg-canvas", nat.fallback);
+            els.bgScrim.style.background = `rgba(11, 13, 46, ${alpha})`;
+            tone = "dark";
+            bgLabel = nat[state.lang];
+          } else if (state.bgMode === "image" && state.bgImageData) {
+            els.bgTwilightSvg.classList.remove("visible");
+            els.bgImage.src = state.bgImageData;
+            els.bgImage.alt = copy.customImgLabel;
+            els.bgImage.classList.add("visible");
+            root.style.setProperty("--bg-canvas", "#0b0d31");
+            els.bgScrim.style.background = `rgba(11, 13, 46, ${alpha})`;
+            tone = "dark";
+            bgLabel = copy.customImgLabel;
+          } else {
+            els.bgTwilightSvg.classList.remove("visible");
+            els.bgImage.classList.remove("visible");
+            els.bgImage.removeAttribute("src");
+            els.bgScrim.style.background = "";
+
+            if (state.bgMode === "custom") {
+              const grad = `linear-gradient(145deg, ${state.customColorA} 0%, ${state.customColorB} 100%)`;
+              root.style.setProperty("--bg-canvas", grad);
+              const avgLum = (hexLuminance(state.customColorA) + hexLuminance(state.customColorB)) / 2;
+              tone = avgLum > 0.52 ? "light" : "dark";
+              bgLabel = copy.customGradLabel;
+            } else {
+              const preset = BG_PRESETS.find((p) => p.id === state.bgPresetId) || BG_PRESETS[2];
+              root.style.setProperty("--bg-canvas", preset.css);
+              tone = preset.tone;
+              bgLabel = preset[state.lang];
+            }
+          }
+
+          root.setAttribute("data-tone", tone);
+          const displayName = state.assistantName || copy.defaultName;
+          els.brandName.textContent = displayName;
+          els.topbarTitle.textContent = displayName;
+          els.activeModelLabel.textContent = state.model || "llama3.2:3b";
+          els.activeBgLabel.textContent = bgLabel;
+          els.ttsToggleBtn.classList.toggle("active", Boolean(state.autoRead));
+        }
+
+        function setLanguage(lang) {
+          if (lang !== "en" && lang !== "es") return;
+          state.lang = lang;
+          saveState();
+          applyLanguageTexts();
+          applyAppearance();
+          renderSidebar();
+          renderMessages();
+          renderCustomizerControls();
+          showToast(t().langSwitched);
+        }
+
+        function escapeHtml(str) {
+          return str
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function renderMarkdown(raw) {
+          const copy = t();
+          const blocks = [];
+          let text = String(raw || "").replace(/\r\n/g, "\n");
+          text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_m, lang, code) => {
+            const idx = blocks.length;
+            blocks.push({ lang: lang || "code", code: code.replace(/\n$/, "") });
+            return `__CODE_BLOCK_${idx}__`;
+          });
+
+          let html = escapeHtml(text);
+          html = html.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+          html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+          html = html.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+          html = html.replace(
+            /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+            '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+          );
+
+          const lines = html.split("\n");
+          const out = [];
+          let inUl = false;
+          let inOl = false;
+
+          const closeLists = () => {
+            if (inUl) {
+              out.push("</ul>");
+              inUl = false;
+            }
+            if (inOl) {
+              out.push("</ol>");
+              inOl = false;
+            }
+          };
+
+          for (const line of lines) {
+            const codeToken = line.trim().match(/^__CODE_BLOCK_(\d+)__$/);
+            if (codeToken) {
+              closeLists();
+              const blk = blocks[Number(codeToken[1])];
+              out.push(
+                `<div class="code-block-wrap"><div class="code-block-head"><span>${escapeHtml(
+                  blk.lang
+                )}</span><button type="button" class="code-copy-btn" data-copy="${encodeURIComponent(
+                  blk.code
+                )}">${escapeHtml(copy.codeCopy)}</button></div><pre><code>${escapeHtml(
+                  blk.code
+                )}</code></pre></div>`
+              );
+              continue;
+            }
+
+            const ulMatch = line.match(/^\s*[-*]\s+(.+)$/);
+            if (ulMatch) {
+              if (inOl) {
+                out.push("</ol>");
+                inOl = false;
+              }
+              if (!inUl) {
+                out.push("<ul>");
+                inUl = true;
+              }
+              out.push(`<li>${ulMatch[1]}</li>`);
+              continue;
+            }
+
+            const olMatch = line.match(/^\s*\d+\.\s+(.+)$/);
+            if (olMatch) {
+              if (inUl) {
+                out.push("</ul>");
+                inUl = false;
+              }
+              if (!inOl) {
+                out.push("<ol>");
+                inOl = true;
+              }
+              out.push(`<li>${olMatch[1]}</li>`);
+              continue;
+            }
+
+            closeLists();
+
+            const hMatch = line.match(/^#{1,3}\s+(.+)$/);
+            if (hMatch) {
+              out.push(`<p><strong>${hMatch[1]}</strong></p>`);
+            } else if (line.trim() !== "") {
+              out.push(`<p>${line}</p>`);
+            }
+          }
+          closeLists();
+
+          return out.join("");
+        }
+
+        function getActiveChat() {
+          return state.chats.find((c) => c.id === state.activeChatId) || state.chats[0];
+        }
+
+        function formatTime(ts) {
+          try {
+            return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+          } catch {
+            return "";
+          }
+        }
+
+        function renderSidebar() {
+          const copy = t();
+          const q = searchQuery.trim().toLowerCase();
+          const filtered = state.chats.filter((c) => {
+            if (!q) return true;
+            return (
+              c.title.toLowerCase().includes(q) ||
+              c.messages.some((m) => m.content.toLowerCase().includes(q))
+            );
+          });
+
+          els.chatList.innerHTML = "";
+          if (filtered.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "field-hint";
+            empty.style.padding = "14px 8px";
+            empty.textContent = copy.noMatches;
+            els.chatList.appendChild(empty);
+            return;
+          }
+
+          for (const chat of filtered) {
+            const item = document.createElement("div");
+            item.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+
+            const displayTitle =
+              chat.messages.length === 0 &&
+              (chat.title === I18N.en.newChatTitle || chat.title === I18N.es.newChatTitle)
+                ? copy.newChatTitle
+                : chat.title;
+
+            const main = document.createElement("button");
+            main.type = "button";
+            main.style.border = "0";
+            main.style.background = "transparent";
+            main.style.padding = "0";
+            main.style.textAlign = "left";
+            main.style.cursor = "pointer";
+            main.className = "chat-item-main";
+            main.innerHTML = `<div class="chat-item-title">${escapeHtml(
+              displayTitle
+            )}</div><div class="chat-item-meta">${chat.messages.length} ${copy.msgsLabel} · ${formatTime(
+              chat.updatedAt
+            )}</div>`;
+            main.onclick = () => {
+              state.activeChatId = chat.id;
+              saveState();
+              renderSidebar();
+              renderMessages();
+              closeSidebarMobile();
+            };
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "chat-item-delete";
+            del.setAttribute("aria-label", "Delete conversation");
+            del.innerHTML = "×";
+            del.onclick = (e) => {
+              e.stopPropagation();
+              deleteChat(chat.id);
+            };
+
+            item.appendChild(main);
+            item.appendChild(del);
+            els.chatList.appendChild(item);
+          }
+        }
+
+        function renderMessages() {
+          const copy = t();
+          const chat = getActiveChat();
+          els.chatInner.innerHTML = "";
+
+          if (!chat || chat.messages.length === 0) {
+            const stage = document.createElement("div");
+            stage.className = "welcome-stage";
+            stage.innerHTML = `
+              <section class="welcome-hero">
+                <div class="welcome-kicker">${escapeHtml(state.model)} · ${escapeHtml(copy.welcomeKicker)}</div>
+                <h1 class="welcome-title">${escapeHtml(copy.welcomeTitle)}</h1>
+                <p class="welcome-subtitle">${escapeHtml(copy.welcomeSubtitle)}</p>
+              </section>
+              <div class="starter-grid">
+                ${copy.starters
+                  .map(
+                    (s, idx) => `
+                  <button type="button" class="starter-card" data-starter="${idx}">
+                    <div class="starter-card-title">${escapeHtml(s.title)}</div>
+                    <div class="starter-card-desc">${escapeHtml(s.prompt)}</div>
+                  </button>`
+                  )
+                  .join("")}
+              </div>
+            `;
+            stage.querySelectorAll("[data-starter]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute("data-starter"));
+                if (copy.starters[idx]) sendPrompt(copy.starters[idx].prompt);
+              });
+            });
+            els.chatInner.appendChild(stage);
+            return;
+          }
+
+          const list = document.createElement("div");
+          list.className = "messages-list";
+
+          for (const msg of chat.messages) {
+            const row = document.createElement("div");
+            row.className = `message-row ${msg.role}`;
+
+            const meta = document.createElement("div");
+            meta.className = "message-meta";
+            const author = msg.role === "user" ? copy.you : state.assistantName || copy.defaultName;
+            meta.textContent =
+              msg.role === "assistant" && msg.model
+                ? `${author} · ${msg.model} · ${formatTime(msg.createdAt)}`
+                : `${author} · ${formatTime(msg.createdAt)}`;
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            if (msg.pending) {
+              bubble.innerHTML =
+                '<div class="typing-dots" aria-label="Loading"><span></span><span></span><span></span></div>';
+            } else if (msg.role === "user") {
+              bubble.textContent = msg.content;
+            } else {
+              bubble.innerHTML = renderMarkdown(msg.content);
+            }
+
+            row.appendChild(meta);
+            row.appendChild(bubble);
+
+            if (msg.role === "assistant" && !msg.pending && msg.content) {
+              const actions = document.createElement("div");
+              actions.className = "message-actions";
+
+              const speakBtn = document.createElement("button");
+              speakBtn.type = "button";
+              speakBtn.className = "msg-action-btn";
+              speakBtn.textContent = copy.listenAction;
+              speakBtn.onclick = () => speakText(msg.content);
+
+              const copyBtn = document.createElement("button");
+              copyBtn.type = "button";
+              copyBtn.className = "msg-action-btn";
+              copyBtn.textContent = copy.copyAction;
+              copyBtn.onclick = () => copyToClipboard(msg.content, copy.replyCopied);
+
+              actions.appendChild(speakBtn);
+              actions.appendChild(copyBtn);
+              row.appendChild(actions);
+            }
+
+            list.appendChild(row);
+          }
+
+          els.chatInner.appendChild(list);
+
+          list.querySelectorAll(".code-copy-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const rawCode = decodeURIComponent(btn.getAttribute("data-copy") || "");
+              copyToClipboard(rawCode, copy.codeCopied);
+            });
+          });
+
+          els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
+        }
+
+        function renderCustomizerControls() {
+          const copy = t();
+
+          els.natureGrid.innerHTML = "";
+          for (const nat of NATURE_BACKGROUNDS) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className =
+              "nature-card" +
+              (state.bgMode === "nature" && state.bgNatureId === nat.id ? " active" : "");
+            card.style.background = nat.fallback;
+            card.innerHTML = `
+              <img src="${nat.src}" alt="${escapeHtml(nat[state.lang])}" referrerpolicy="no-referrer" />
+              <div class="nature-card-scrim"></div>
+              <span class="nature-card-label">${escapeHtml(nat[state.lang])}</span>
+            `;
+            card.onclick = () => {
+              state.bgMode = "nature";
+              state.bgNatureId = nat.id;
+              saveState();
+              applyAppearance();
+              renderCustomizerControls();
+            };
+            els.natureGrid.appendChild(card);
+          }
+
+          els.presetGrid.innerHTML = "";
+          for (const preset of BG_PRESETS) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className =
+              "preset-btn" +
+              (state.bgMode === "preset" && state.bgPresetId === preset.id ? " active" : "");
+            btn.innerHTML = `
+              <span class="preset-swatch" style="background: ${preset.swatch};"></span>
+              <span>
+                <div class="preset-name">${escapeHtml(preset[state.lang])}</div>
+                <div class="preset-sub">${preset.tone === "dark" ? copy.darkTone : copy.lightTone}</div>
+              </span>
+            `;
+            btn.onclick = () => {
+              state.bgMode = "preset";
+              state.bgPresetId = preset.id;
+              saveState();
+              applyAppearance();
+              renderCustomizerControls();
+            };
+            els.presetGrid.appendChild(btn);
+          }
+
+          els.accentRow.innerHTML = "";
+          for (const acc of ACCENTS) {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "accent-dot" + (state.accentId === acc.id ? " active" : "");
+            dot.style.background = acc.color;
+            dot.title = acc[state.lang];
+            dot.setAttribute("aria-label", acc[state.lang]);
+            dot.onclick = () => {
+              state.accentId = acc.id;
+              saveState();
+              applyAppearance();
+              renderCustomizerControls();
+            };
+            els.accentRow.appendChild(dot);
+          }
+
+          els.customColorA.value = state.customColorA || "#16194f";
+          els.customColorB.value = state.customColorB || "#0b0d31";
+          els.bgDimRange.value = String(state.bgDim ?? 25);
+          els.bgDimVal.textContent = `${state.bgDim ?? 25}%`;
+          els.assistantNameInput.value = state.assistantName || "";
+          els.modelCustomInput.value = state.model || "llama3.2:3b";
+          if ([...els.modelSelect.options].some((o) => o.value === state.model)) {
+            els.modelSelect.value = state.model;
+          }
+          els.systemPromptInput.value = state.systemPrompt || "";
+          els.drawerLangSelect.value = state.lang;
+        }
+
+        function copyToClipboard(text, message) {
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast(message));
+          }
+        }
+
+        function speakText(text) {
+          if (!("speechSynthesis" in window)) {
+            showToast(t().ttsUnsupported);
+            return;
+          }
+          window.speechSynthesis.cancel();
+          const clean = String(text)
+            .replace(/```[\s\S]*?```/g, " ")
+            .replace(/[*_`#>-]/g, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          if (!clean) return;
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = state.lang === "es" ? "es-ES" : "en-US";
+          utter.onstart = () => {
+            els.stopTtsBtn.style.display = "inline-flex";
+          };
+          utter.onend = utter.onerror = () => {
+            els.stopTtsBtn.style.display = "none";
+          };
+          window.speechSynthesis.speak(utter);
+        }
+
+        function createNewChat() {
+          const id = uid();
+          state.chats.unshift({
+            id,
+            title: t().newChatTitle,
+            updatedAt: Date.now(),
+            messages: [],
+          });
+          state.activeChatId = id;
+          saveState();
+          renderSidebar();
+          renderMessages();
+          closeSidebarMobile();
+          els.promptInput.focus();
+        }
+
+        function deleteChat(id) {
+          state.chats = state.chats.filter((c) => c.id !== id);
+          if (state.chats.length === 0) {
+            createNewChat();
+            return;
+          }
+          if (state.activeChatId === id) {
+            state.activeChatId = state.chats[0].id;
+          }
+          saveState();
+          renderSidebar();
+          renderMessages();
+        }
+
+        async function sendPrompt(explicitText) {
+          const copy = t();
+          const text = (explicitText !== undefined ? explicitText : els.promptInput.value).trim();
+          if (!text || isSending) return;
+
+          const chat = getActiveChat();
+          if (!chat) return;
+
+          if (explicitText === undefined) {
+            els.promptInput.value = "";
+            autoResizeTextarea();
+          }
+          updateSendBtn();
+
+          if (chat.messages.length === 0) {
+            chat.title = text.slice(0, 42) + (text.length > 42 ? "..." : "");
+          }
+
+          chat.messages.push({
+            id: uid(),
+            role: "user",
+            content: text,
+            createdAt: Date.now(),
+          });
+
+          const placeholderId = uid();
+          chat.messages.push({
+            id: placeholderId,
+            role: "assistant",
+            content: "",
+            createdAt: Date.now(),
+            pending: true,
+          });
+          chat.updatedAt = Date.now();
+          isSending = true;
+          updateSendBtn();
+          renderSidebar();
+          renderMessages();
+
+          const effectiveSystemPrompt = state.systemPrompt?.trim() || copy.defaultSystemPrompt;
+          const payloadMessages = [{ role: "system", content: effectiveSystemPrompt }];
+          for (const m of chat.messages) {
+            if (!m.pending && (m.role === "user" || m.role === "assistant")) {
+              payloadMessages.push({ role: m.role, content: m.content });
+            }
+          }
+
+          try {
+            const response = await fetch("/api/chat", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                model: state.model || "llama3.2:3b",
+                messages: payloadMessages,
+                stream: false,
+              }),
+            });
+            const data = await response.json().catch(() => ({}));
+            const target = chat.messages.find((m) => m.id === placeholderId);
+
+            if (!response.ok || !data?.message?.content) {
+              if (target) {
+                target.pending = false;
+                target.content = data?.error || copy.serverError;
+              }
+            } else {
+              if (target) {
+                target.pending = false;
+                target.content = data.message.content;
+                target.model = data.model || state.model;
+                target.createdAt = Date.now();
+              }
+              if (state.autoRead) {
+                speakText(data.message.content);
+              }
+            }
+          } catch {
+            const target = chat.messages.find((m) => m.id === placeholderId);
+            if (target) {
+              target.pending = false;
+              target.content = copy.connectionError;
+            }
+          } finally {
+            isSending = false;
+            chat.updatedAt = Date.now();
+            saveState();
+            updateSendBtn();
+            renderSidebar();
+            renderMessages();
+          }
+        }
+
+        function autoResizeTextarea() {
+          els.promptInput.style.height = "auto";
+          els.promptInput.style.height = Math.min(160, els.promptInput.scrollHeight) + "px";
+        }
+
+        function updateSendBtn() {
+          els.sendBtn.disabled = isSending || !els.promptInput.value.trim();
+        }
+
+        function openSidebarMobile() {
+          els.sidebar.classList.add("open");
+          els.sidebarBackdrop.classList.add("open");
+        }
+
+        function closeSidebarMobile() {
+          els.sidebar.classList.remove("open");
+          els.sidebarBackdrop.classList.remove("open");
+        }
+
+        function openDrawer(tab) {
+          els.drawerBackdrop.classList.add("open");
+          switchDrawerTab(tab);
+          renderCustomizerControls();
+        }
+
+        function closeDrawer() {
+          els.drawerBackdrop.classList.remove("open");
+        }
+
+        function switchDrawerTab(tab) {
+          document.querySelectorAll(".tab-btn").forEach((b) => {
+            b.classList.toggle("active", b.getAttribute("data-tab") === tab);
+          });
+          els.tabBackground.style.display = tab === "background" ? "flex" : "none";
+          els.tabAssistant.style.display = tab === "assistant" ? "flex" : "none";
+        }
+
+        // Event bindings
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+          btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
+        });
+
+        els.drawerLangSelect.onchange = (e) => {
+          setLanguage(e.target.value);
+        };
+
+        els.menuBtn.onclick = openSidebarMobile;
+        els.sidebarBackdrop.onclick = closeSidebarMobile;
+        els.newChatBtn.onclick = createNewChat;
+
+        els.searchChats.oninput = (e) => {
+          searchQuery = e.target.value;
+          renderSidebar();
+        };
+
+        els.exportMdBtn.onclick = () => {
+          const copy = t();
+          const chat = getActiveChat();
+          if (!chat || chat.messages.length === 0) {
+            showToast(copy.nothingToExport);
+            return;
+          }
+          const lines = [`# ${chat.title}\n`];
+          for (const m of chat.messages) {
+            if (m.pending) continue;
+            const role = m.role === "user" ? copy.you : state.assistantName || copy.defaultName;
+            lines.push(`## ${role}\n\n${m.content}\n`);
+          }
+          const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "conversation.md";
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast(copy.exportedToast);
+        };
+
+        els.clearChatsBtn.onclick = () => {
+          const copy = t();
+          if (!confirmClearArmed) {
+            confirmClearArmed = true;
+            els.clearChatsBtn.textContent = copy.confirmClear;
+            setTimeout(() => {
+              confirmClearArmed = false;
+              els.clearChatsBtn.textContent = t().clearAll;
+            }, 3000);
+            return;
+          }
+          confirmClearArmed = false;
+          els.clearChatsBtn.textContent = copy.clearAll;
+          const freshId = uid();
+          state.chats = [{ id: freshId, title: copy.newChatTitle, updatedAt: Date.now(), messages: [] }];
+          state.activeChatId = freshId;
+          saveState();
+          renderSidebar();
+          renderMessages();
+          showToast(copy.clearedToast);
+        };
+
+        els.openBgBtn.onclick = () => openDrawer("background");
+        els.openModelBtn.onclick = () => openDrawer("assistant");
+        els.closeDrawerBtn.onclick = closeDrawer;
+        els.drawerBackdrop.onclick = (e) => {
+          if (e.target === els.drawerBackdrop) closeDrawer();
+        };
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => switchDrawerTab(btn.getAttribute("data-tab")));
+        });
+
+        els.applyGradientBtn.onclick = () => {
+          state.bgMode = "custom";
+          state.customColorA = els.customColorA.value;
+          state.customColorB = els.customColorB.value;
+          saveState();
+          applyAppearance();
+          renderCustomizerControls();
+          showToast(t().gradApplied);
+        };
+
+        els.bgFileInput.onchange = (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxSide = 1440;
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              state.bgImageData = canvas.toDataURL("image/jpeg", 0.82);
+              state.bgMode = "image";
+              saveState();
+              applyAppearance();
+              renderCustomizerControls();
+              showToast(t().imgSaved);
+            };
+            img.src = String(reader.result);
+          };
+          reader.readAsDataURL(file);
+        };
+
+        els.bgDimRange.oninput = (e) => {
+          state.bgDim = Number(e.target.value);
+          els.bgDimVal.textContent = `${state.bgDim}%`;
+          saveState();
+          applyAppearance();
+        };
+
+        els.clearBgImgBtn.onclick = () => {
+          state.bgImageData = "";
+          if (state.bgMode === "image") state.bgMode = "nature";
+          els.bgFileInput.value = "";
+          saveState();
+          applyAppearance();
+          renderCustomizerControls();
+          showToast(t().imgRemoved);
+        };
+
+        els.assistantNameInput.oninput = (e) => {
+          state.assistantName = e.target.value.trim();
+          saveState();
+          applyAppearance();
+        };
+
+        els.modelSelect.onchange = (e) => {
+          state.model = e.target.value;
+          els.modelCustomInput.value = state.model;
+          saveState();
+          applyAppearance();
+        };
+
+        els.modelCustomInput.oninput = (e) => {
+          state.model = e.target.value.trim() || "llama3.2:3b";
+          saveState();
+          applyAppearance();
+        };
+
+        els.systemPromptInput.oninput = (e) => {
+          state.systemPrompt = e.target.value;
+          saveState();
+        };
+
+        els.promptInput.oninput = () => {
+          autoResizeTextarea();
+          updateSendBtn();
+        };
+
+        els.promptInput.onkeydown = (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendPrompt();
+          }
+        };
+
+        els.chatForm.onsubmit = (e) => {
+          e.preventDefault();
+          sendPrompt();
+        };
+
+        els.ttsToggleBtn.onclick = () => {
+          state.autoRead = !state.autoRead;
+          saveState();
+          applyAppearance();
+          if (!state.autoRead && "speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            els.stopTtsBtn.style.display = "none";
+          }
+          showToast(state.autoRead ? t().autoReadOn : t().autoReadOff);
+        };
+
+        els.stopTtsBtn.onclick = () => {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          els.stopTtsBtn.style.display = "none";
+        };
+
+        els.micBtn.onclick = () => {
+          const copy = t();
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            showToast(copy.micUnsupported);
+            return;
+          }
+          if (isListening && recognition) {
+            recognition.stop();
+            return;
+          }
+          recognition = new SpeechRec();
+          recognition.lang = state.lang === "es" ? "es-ES" : "en-US";
+          recognition.interimResults = true;
+          recognition.onstart = () => {
+            isListening = true;
+            els.micBtn.classList.add("active");
+            els.micLabel.textContent = t().listeningBtn;
+          };
+          recognition.onresult = (ev) => {
+            let finalStr = "";
+            let interimStr = "";
+            for (let i = 0; i < ev.results.length; i++) {
+              const transcript = ev.results[i][0].transcript;
+              if (ev.results[i].isFinal) finalStr += transcript;
+              else interimStr += transcript;
+            }
+            els.promptInput.value = (finalStr || interimStr).trim();
+            autoResizeTextarea();
+            updateSendBtn();
+          };
+          recognition.onerror = () => {
+            isListening = false;
+            els.micBtn.classList.remove("active");
+            els.micLabel.textContent = t().voiceBtn;
+          };
+          recognition.onend = () => {
+            isListening = false;
+            els.micBtn.classList.remove("active");
+            els.micLabel.textContent = t().voiceBtn;
+          };
+          recognition.start();
+        };
+
+        // Initial render
+        applyLanguageTexts();
+        applyAppearance();
+        renderSidebar();
+        renderMessages();
+        updateSendBtn();
+      })();
+    </script>
+  </body>
 </html>

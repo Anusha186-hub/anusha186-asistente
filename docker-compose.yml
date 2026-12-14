@@ -1,11 +1,11 @@
 
 services:
-web:
-build: .
-container_name: web-anusha
-restart: unless-stopped
-networks:
-- dario-aula
+  web:
+    build: .
+    container_name: web-anusha
+    restart: unless-stopped
+    networks:
+      - dario-aula
 
 networks:
   dario-aula:
