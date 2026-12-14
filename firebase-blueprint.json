@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated user profile with password, OTP, and Google ID verification metadata.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Primary account email address.",
+          "maxLength": 254
+        },
+        "emailVerified": {
+          "type": "boolean",
+          "description": "Whether email or Google ID is verified."
+        },
+        "googleVerified": {
+          "type": "boolean",
+          "description": "Whether the account is verified with a linked Google ID."
+        },
+        "googleEmail": {
+          "type": "string",
+          "description": "Verified Google account email.",
+          "maxLength": 254
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number enrolled for OTP security.",
+          "maxLength": 32
+        },
+        "otpEnabled": {
+          "type": "boolean",
+          "description": "Whether OTP verification is enabled on the account."
+        },
+        "authMethod": {
+          "type": "string",
+          "enum": ["password", "google", "phone", "hybrid"],
+          "description": "Primary or combined authentication method."
+        },
+        "preferredLang": {
+          "type": "string",
+          "enum": ["en", "es"],
+          "description": "Preferred UI language."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was last updated."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "emailVerified",
+        "googleVerified",
+        "otpEnabled",
+        "authMethod",
+        "preferredLang",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TravelEntry": {
+      "title": "TravelEntry",
+      "description": "User-owned travel folder record synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Entry identifier.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "UID of the user who owns this travel entry.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "folderId": {
+          "type": "string",
+          "enum": [
+            "itinerary",
+            "hotel",
+            "restaurant_bills",
+            "transport_bills",
+            "cities",
+            "photos_videos",
+            "share",
+            "best_places",
+            "bucket_list"
+          ],
+          "description": "Target travel folder category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Entry title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "meta": {
+          "type": "string",
+          "description": "Dates, destination, or bill amount details.",
+          "maxLength": 200
+        },
+        "notes": {
+          "type": "string",
+          "description": "Detailed notes for the travel record.",
+          "maxLength": 2000
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Completion flag for bucket list items."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "folderId",
+        "title",
+        "done",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Private user account profile containing verification flags and preferences."
+    },
+    "/users/{userId}/travelEntries/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/TravelEntry"
+      },
+      "description": "User-owned travel folder entries gated by parent user account existence."
+    }
+  }
+}

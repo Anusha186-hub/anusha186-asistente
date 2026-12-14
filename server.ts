@@ -3,7 +3,7 @@ import express, { type Request, type Response } from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -125,6 +125,169 @@ async function startServer() {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Error al comunicarse con el asistente.";
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post("/api/translate", async (req: Request, res: Response) => {
+    const body = req.body as {
+      text?: string;
+      sourceLanguage?: string;
+      targetLanguage?: string;
+      tone?: string;
+      model?: string;
+      uiLang?: string;
+    };
+
+    const text = typeof body.text === "string" ? body.text.trim() : "";
+    const targetLanguage =
+      typeof body.targetLanguage === "string" ? body.targetLanguage.trim() : "";
+    const sourceLanguage =
+      typeof body.sourceLanguage === "string" && body.sourceLanguage.trim()
+        ? body.sourceLanguage.trim()
+        : "auto";
+    const tone =
+      typeof body.tone === "string" && body.tone.trim()
+        ? body.tone.trim()
+        : "natural";
+    const uiLang = body.uiLang === "es" ? "Spanish" : "English";
+
+    if (!text) {
+      res.status(400).json({ error: "Text to translate is required." });
+      return;
+    }
+    if (!targetLanguage) {
+      res.status(400).json({ error: "Target language is required." });
+      return;
+    }
+
+    const systemPrompt = [
+      "You are an expert multilingual AI translator supporting every world language, regional dialect, and script.",
+      `Translate the user's text from ${sourceLanguage === "auto" ? "the auto-detected source language" : sourceLanguage} into ${targetLanguage}.`,
+      `Style/tone: ${tone}. Preserve meaning, formatting, numbers, names, and dates accurately.`,
+      `Write any brief usage or cultural note in ${uiLang} (keep notes empty if not needed).`,
+      `Include a phonetic pronunciation/romanization guide in Latin script whenever the target language uses non-Latin script or pronunciation is helpful; otherwise keep pronunciation empty.`,
+    ].join(" ");
+
+    const ollamaBaseUrl = process.env.OLLAMA_BASE_URL?.trim();
+    if (ollamaBaseUrl) {
+      try {
+        const cleanBase = ollamaBaseUrl.replace(/\/+$/, "");
+        const upstream = await fetch(`${cleanBase}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: body.model || "llama3.2:3b",
+            format: "json",
+            messages: [
+              {
+                role: "system",
+                content: `${systemPrompt} Respond ONLY with JSON containing keys: translatedText, detectedLanguage, pronunciation, notes.`,
+              },
+              { role: "user", content: text },
+            ],
+            stream: false,
+          }),
+        });
+        if (upstream.ok) {
+          const data = (await upstream.json()) as {
+            message?: { content?: string };
+            model?: string;
+          };
+          const raw = data?.message?.content?.trim() || "";
+          try {
+            const parsed = JSON.parse(raw) as Record<string, unknown>;
+            res.json({
+              model: data.model || body.model || "llama3.2:3b",
+              translatedText: String(parsed.translatedText || raw),
+              detectedLanguage: String(parsed.detectedLanguage || sourceLanguage),
+              pronunciation: String(parsed.pronunciation || ""),
+              notes: String(parsed.notes || ""),
+            });
+            return;
+          } catch {
+            if (raw) {
+              res.json({
+                model: data.model || body.model || "llama3.2:3b",
+                translatedText: raw,
+                detectedLanguage: sourceLanguage,
+                pronunciation: "",
+                notes: "",
+              });
+              return;
+            }
+          }
+        }
+      } catch {
+        // Fallback to Gemini below
+      }
+    }
+
+    if (!ai) {
+      res.status(503).json({
+        error:
+          "No AI provider configured on the server. Set GEMINI_API_KEY or OLLAMA_BASE_URL.",
+      });
+      return;
+    }
+
+    try {
+      const requestedModel = (body.model || "").trim();
+      const geminiModel =
+        requestedModel === "gemini-3.5-flash-lite"
+          ? "gemini-3.5-flash-lite"
+          : "gemini-4-hydrogen";
+
+      const response = await ai.models.generateContent({
+        model: geminiModel,
+        contents: text,
+        config: {
+          systemInstruction: systemPrompt,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              translatedText: {
+                type: Type.STRING,
+                description: "The translated text in the requested target language.",
+              },
+              detectedLanguage: {
+                type: Type.STRING,
+                description: "Detected or confirmed source language name in English.",
+              },
+              pronunciation: {
+                type: Type.STRING,
+                description: "Phonetic pronunciation or romanization if helpful, otherwise empty string.",
+              },
+              notes: {
+                type: Type.STRING,
+                description: "Optional brief travel/context/nuance note, otherwise empty string.",
+              },
+            },
+            required: ["translatedText", "detectedLanguage", "pronunciation", "notes"],
+          },
+        },
+      });
+
+      const rawJson = (response.text ?? "{}").trim();
+      const parsed = JSON.parse(rawJson) as {
+        translatedText?: string;
+        detectedLanguage?: string;
+        pronunciation?: string;
+        notes?: string;
+      };
+
+      res.json({
+        model: geminiModel,
+        translatedText: parsed.translatedText || "",
+        detectedLanguage: parsed.detectedLanguage || sourceLanguage,
+        pronunciation: parsed.pronunciation || "",
+        notes: parsed.notes || "",
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to translate with AI.";
       res.status(500).json({ error: message });
     }
   });
