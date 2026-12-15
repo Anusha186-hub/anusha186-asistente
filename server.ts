@@ -99,23 +99,56 @@ async function startServer() {
         }));
 
       const requestedModel = (body.model || "").trim();
-      const geminiModel =
+      const primaryModel =
         requestedModel === "gemini-3.5-flash-lite"
           ? "gemini-3.5-flash-lite"
           : "gemini-4-hydrogen";
+      const modelCandidates =
+        primaryModel === "gemini-3.5-flash-lite"
+          ? ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+          : ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"];
 
-      const response = await ai.models.generateContent({
-        model: geminiModel,
-        contents,
-        config:
-          systemMessages.length > 0
-            ? { systemInstruction: systemMessages.join("\n") }
-            : undefined,
-      });
+      let usedModel = primaryModel;
+      let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
+      let lastErr: unknown = null;
+
+      for (let i = 0; i < modelCandidates.length; i++) {
+        const candidate = modelCandidates[i];
+        const hasFallback = i < modelCandidates.length - 1;
+        try {
+          const callPromise = ai.models.generateContent({
+            model: candidate,
+            contents,
+            config:
+              systemMessages.length > 0
+                ? { systemInstruction: systemMessages.join("\n") }
+                : undefined,
+          });
+          response = hasFallback
+            ? await Promise.race([
+                callPromise,
+                new Promise<never>((_, reject) =>
+                  setTimeout(() => reject(new Error("Primary model timed out")), 10000)
+                ),
+              ])
+            : await callPromise;
+          usedModel = candidate;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (hasFallback) {
+            await new Promise((r) => setTimeout(r, 350));
+          }
+        }
+      }
+
+      if (!response) {
+        throw lastErr instanceof Error ? lastErr : new Error("Failed to generate response.");
+      }
 
       const content = response.text?.trim() || "No se recibió respuesta del modelo.";
       res.json({
-        model: geminiModel,
+        model: usedModel,
         message: {
           role: "assistant",
           content,
@@ -233,42 +266,77 @@ async function startServer() {
 
     try {
       const requestedModel = (body.model || "").trim();
-      const geminiModel =
+      const primaryModel =
         requestedModel === "gemini-3.5-flash-lite"
           ? "gemini-3.5-flash-lite"
           : "gemini-4-hydrogen";
+      const modelCandidates =
+        primaryModel === "gemini-3.5-flash-lite"
+          ? ["gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+          : ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.5-flash-lite"];
 
-      const response = await ai.models.generateContent({
-        model: geminiModel,
-        contents: text,
-        config: {
-          systemInstruction: systemPrompt,
-          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              translatedText: {
-                type: Type.STRING,
-                description: "The translated text in the requested target language.",
-              },
-              detectedLanguage: {
-                type: Type.STRING,
-                description: "Detected or confirmed source language name in English.",
-              },
-              pronunciation: {
-                type: Type.STRING,
-                description: "Phonetic pronunciation or romanization if helpful, otherwise empty string.",
-              },
-              notes: {
-                type: Type.STRING,
-                description: "Optional brief travel/context/nuance note, otherwise empty string.",
+      let usedModel = primaryModel;
+      let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
+      let lastErr: unknown = null;
+
+      for (let i = 0; i < modelCandidates.length; i++) {
+        const candidate = modelCandidates[i];
+        const hasFallback = i < modelCandidates.length - 1;
+        try {
+          const callPromise = ai.models.generateContent({
+            model: candidate,
+            contents: text,
+            config: {
+              systemInstruction: systemPrompt,
+              ...(candidate === "gemini-4-hydrogen"
+                ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+                : {}),
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  translatedText: {
+                    type: Type.STRING,
+                    description: "The translated text in the requested target language.",
+                  },
+                  detectedLanguage: {
+                    type: Type.STRING,
+                    description: "Detected or confirmed source language name in English.",
+                  },
+                  pronunciation: {
+                    type: Type.STRING,
+                    description: "Phonetic pronunciation or romanization if helpful, otherwise empty string.",
+                  },
+                  notes: {
+                    type: Type.STRING,
+                    description: "Optional brief travel/context/nuance note, otherwise empty string.",
+                  },
+                },
+                required: ["translatedText", "detectedLanguage", "pronunciation", "notes"],
               },
             },
-            required: ["translatedText", "detectedLanguage", "pronunciation", "notes"],
-          },
-        },
-      });
+          });
+          response = hasFallback
+            ? await Promise.race([
+                callPromise,
+                new Promise<never>((_, reject) =>
+                  setTimeout(() => reject(new Error("Primary model timed out")), 10000)
+                ),
+              ])
+            : await callPromise;
+          usedModel = candidate;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (hasFallback) {
+            await new Promise((r) => setTimeout(r, 350));
+          }
+        }
+      }
+
+      if (!response) {
+        throw lastErr instanceof Error ? lastErr : new Error("Failed to translate with AI.");
+      }
 
       const rawJson = (response.text ?? "{}").trim();
       const parsed = JSON.parse(rawJson) as {
@@ -279,7 +347,7 @@ async function startServer() {
       };
 
       res.json({
-        model: geminiModel,
+        model: usedModel,
         translatedText: parsed.translatedText || "",
         detectedLanguage: parsed.detectedLanguage || sourceLanguage,
         pronunciation: parsed.pronunciation || "",

@@ -1,8 +1,12 @@
 import {
   createUserWithEmailAndPassword,
+  deleteUser,
+  EmailAuthProvider,
   linkWithPhoneNumber,
   linkWithPopup,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   RecaptchaVerifier,
   sendEmailVerification,
   sendPasswordResetEmail,
@@ -15,11 +19,17 @@ import {
   type User,
 } from "firebase/auth";
 import {
+  collection,
+  deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from "firebase/firestore";
 import {
   auth,
@@ -321,6 +331,86 @@ const spiritAuth = {
 
   getPendingOtpMode(): "signin" | "link" {
     return pendingPhoneMode;
+  },
+
+  async reauthenticateWithPassword(password: string): Promise<void> {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      throw new Error("No email/password session active.");
+    }
+    const cred = EmailAuthProvider.credential(user.email, password);
+    await reauthenticateWithCredential(user, cred);
+    (user as User & { __reauthTs?: number }).__reauthTs = Date.now();
+  },
+
+  async reauthenticateWithGoogle(): Promise<void> {
+    const user = auth.currentUser;
+    if (!user) throw new Error("No active session.");
+    await reauthenticateWithPopup(user, googleProvider);
+    (user as User & { __reauthTs?: number }).__reauthTs = Date.now();
+  },
+
+  async deleteAccount(): Promise<void> {
+    const user = auth.currentUser;
+    if (!user) {
+      throw new Error("Please sign in before deleting your account.");
+    }
+
+    const lastSignInMs = user.metadata?.lastSignInTime
+      ? Date.parse(user.metadata.lastSignInTime)
+      : 0;
+    const recentReauth = (user as User & { __reauthTs?: number }).__reauthTs || 0;
+    if (
+      lastSignInMs > 0 &&
+      Date.now() - lastSignInMs > 4 * 60 * 1000 &&
+      Date.now() - recentReauth > 4 * 60 * 1000
+    ) {
+      const err = new Error("Recent login required before deleting account.") as Error & { code?: string };
+      err.code = "auth/requires-recent-login";
+      throw err;
+    }
+
+    const snap = buildSnapshot(user, true);
+    if (snap.isFullyVerified) {
+      try {
+        await user.getIdToken(true);
+      } catch {
+        // continue with current token
+      }
+      const entriesPath = `users/${user.uid}/travelEntries`;
+      try {
+        const entriesQ = query(
+          collection(db, "users", user.uid, "travelEntries"),
+          where("ownerId", "==", user.uid),
+          limit(500)
+        );
+        const entriesSnap = await getDocs(entriesQ);
+        for (const entryDoc of entriesSnap.docs) {
+          try {
+            await deleteDoc(entryDoc.ref);
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, `${entriesPath}/${entryDoc.id}`);
+          }
+        }
+      } catch {
+        // user may not have a profile doc or travelEntries yet
+      }
+
+      const userPath = `users/${user.uid}`;
+      try {
+        await deleteDoc(doc(db, "users", user.uid));
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!msg.includes("permission") && !msg.includes("not-found")) {
+          handleFirestoreError(err, OperationType.DELETE, userPath);
+        }
+      }
+    }
+
+    await deleteUser(user);
+    pendingPhoneConfirmation = null;
+    currentSnapshot = buildSnapshot(null, true);
+    emitAccountChange();
   },
 
   async logout(): Promise<void> {

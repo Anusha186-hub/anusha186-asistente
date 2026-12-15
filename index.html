@@ -3,17 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My strength is my spirit</title>
+    <title>Travel hub</title>
     <meta
       name="description"
       content="Customizable web chat assistant with bilingual English/Spanish support, nature backgrounds, local history, voice, and Ollama/Gemini integration."
     />
-    <meta property="og:title" content="My strength is my spirit" />
+    <meta property="og:title" content="Travel hub" />
     <meta
       property="og:description"
       content="Customizable web chat assistant with bilingual English/Spanish support, nature backgrounds, local history, voice, and Ollama/Gemini integration."
     />
     <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/Travel_Hub__Explore__Travel__Celebrate_7b85355f.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -436,7 +437,8 @@
       .topbar-left {
         display: flex;
         align-items: center;
-        gap: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
         min-width: 0;
       }
 
@@ -477,6 +479,17 @@
         text-shadow: 0 1px 10px var(--accent-soft);
       }
 
+      .brand-logo-img {
+        width: 42px;
+        height: 28px;
+        border-radius: 7px;
+        object-fit: contain;
+        flex-shrink: 0;
+        padding: 2px;
+        background: #ffffff;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      }
+
       .brand-folder-chevron {
         flex-shrink: 0;
         opacity: 0.85;
@@ -512,7 +525,7 @@
         top: calc(100% + 8px);
         left: 0;
         right: auto;
-        width: 292px;
+        width: 334px;
         max-width: calc(100vw - 24px);
         max-height: calc(100dvh - 84px);
         overflow-y: auto;
@@ -523,12 +536,71 @@
         box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
         display: none;
         flex-direction: column;
-        gap: 4px;
+        gap: 3px;
         z-index: 70;
       }
 
       .folder-menu.open {
         display: flex;
+      }
+
+      .folder-item-danger {
+        color: #f87171;
+      }
+
+      .folder-item-danger:hover {
+        background: rgba(239, 68, 68, 0.12);
+      }
+
+      .folder-row-split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 8px 5px 11px;
+        border-radius: var(--radius-sm);
+        transition: background 0.14s var(--ease);
+      }
+
+      .folder-row-split:hover {
+        background: var(--surface-subtle);
+      }
+
+      .folder-row-main {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 0;
+        background: transparent;
+        padding: 3px 0;
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .folder-mini-btn {
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        color: var(--text-secondary);
+        border-radius: 6px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+      }
+
+      .folder-mini-btn:hover,
+      .folder-mini-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-contrast);
       }
 
       .folder-item {
@@ -1831,6 +1903,166 @@
         display: block;
       }
 
+      .corner-ask-dock {
+        position: absolute;
+        left: 16px;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        z-index: 36;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        transition: bottom 0.18s var(--ease);
+      }
+
+      .corner-ask-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 13px 5px 5px;
+        border-radius: 999px;
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: var(--shadow-soft);
+        color: var(--text-primary);
+        cursor: pointer;
+        transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), background 0.16s var(--ease);
+      }
+
+      .corner-ask-btn:hover,
+      .corner-ask-dock.open .corner-ask-btn {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+
+      .corner-ask-btn:active {
+        transform: translateY(0);
+      }
+
+      .corner-ask-popover {
+        display: none;
+        width: min(calc(100vw - 32px), 330px);
+        background: var(--surface-card);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-soft);
+        padding: 10px 12px;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .corner-ask-dock.open .corner-ask-popover {
+        display: flex;
+      }
+
+      .corner-ask-popover-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .corner-ask-popover-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .corner-ask-mini-avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid var(--border-hairline);
+      }
+
+      .corner-ask-close {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 16px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+
+      .corner-ask-close:hover {
+        color: var(--text-primary);
+        background: var(--accent-soft);
+      }
+
+      .corner-ask-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .corner-ask-input {
+        width: 100%;
+        border: 1px solid var(--border-hairline);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 13.5px;
+        line-height: 1.45;
+        padding: 8px 10px;
+        resize: none;
+        min-height: 54px;
+        max-height: 130px;
+        outline: none;
+      }
+
+      .corner-ask-input:focus {
+        border-color: var(--accent);
+      }
+
+      .corner-ask-input::placeholder {
+        color: var(--text-secondary);
+      }
+
+      .corner-ask-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .corner-ask-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid var(--border-hairline);
+        display: block;
+      }
+
+      .corner-ask-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .composer-box.pulse-focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-soft);
+      }
+
       @media (max-width: 1220px) {
         .topbar-meta {
           display: none;
@@ -1846,6 +2078,12 @@
         .brand-folder-trigger {
           padding: 6px 10px;
           gap: 7px;
+        }
+
+        .brand-logo-img {
+          width: 36px;
+          height: 24px;
+          border-radius: 6px;
         }
 
         .nav-btn {
@@ -1878,6 +2116,20 @@
 
         .composer-wrap.size-small {
           width: min(calc(100vw - 24px), 310px);
+        }
+
+        .corner-ask-dock {
+          left: 12px;
+        }
+
+        .corner-ask-btn {
+          padding: 4px 10px 4px 4px;
+          gap: 6px;
+        }
+
+        .corner-ask-avatar {
+          width: 30px;
+          height: 30px;
         }
       }
 
@@ -2156,6 +2408,120 @@
           grid-template-columns: 1fr;
         }
       }
+
+      /* Folder Manager, Titled Attachments, Search & Delete Account */
+      .folder-manager-card {
+        padding: 13px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .folder-manager-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .folder-manager-row .field-input,
+      .folder-manager-row .field-select {
+        flex: 1;
+        min-width: 150px;
+      }
+
+      .travel-pending-att-card {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+      }
+
+      .travel-att-title-input {
+        flex: 1;
+        min-width: 120px;
+        padding: 5px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-subtle);
+        color: var(--text-primary);
+        font-size: 12.5px;
+      }
+
+      .travel-media-caption {
+        padding: 6px 8px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-primary);
+        border-bottom: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .search-result-card {
+        padding: 11px 13px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border-hairline);
+        background: var(--surface-card);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        transition: border-color 0.14s var(--ease), background 0.14s var(--ease);
+      }
+
+      .search-result-card:hover {
+        border-color: var(--accent);
+        background: var(--surface-subtle);
+      }
+
+      .danger-card {
+        padding: 15px;
+        border-radius: var(--radius-md);
+        border: 1px solid rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.08);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .btn-danger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 38px;
+        padding: 7px 14px;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: #dc2626;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s var(--ease), opacity 0.15s var(--ease);
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: #b91c1c;
+      }
+
+      .btn-danger:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
     </style>
   </head>
   <body>
@@ -2323,32 +2689,52 @@
                 class="brand-folder-trigger"
                 aria-expanded="false"
                 aria-controls="nav-folder-menu"
-                title="My strength is my spirit"
+                title="Travel hub"
               >
-                <span class="brand-lockup" id="topbar-title">My strength is my spirit</span>
+                <img
+                  class="brand-logo-img"
+                  src="/assets/aistudio/Travel_Hub__Explore__Travel__Celebrate_7b85355f.png"
+                  alt="Travel hub logo"
+                  referrerpolicy="no-referrer"
+                />
+                <span class="brand-lockup" id="topbar-title">Travel hub</span>
                 <svg class="brand-folder-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
 
-              <nav class="folder-menu" id="nav-folder-menu" aria-label="Main navigation">
-                <button type="button" id="nav-history-btn" class="folder-item">
+              <nav class="folder-menu" id="nav-folder-menu" aria-label="Travel hub menu">
+                <!-- Account create or login / password / OTP -->
+                <button type="button" id="nav-account-btn" class="folder-item">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="9"></circle>
-                      <polyline points="12 7 12 12 15 15"></polyline>
+                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="12" cy="7" r="4"></circle>
                     </svg>
-                    <span id="history-btn-label">History</span>
+                    <span id="account-btn-label">Account / Login / OTP</span>
+                  </span>
+                  <span class="folder-item-status" id="folder-account-status">Sign in</span>
+                </button>
+
+                <!-- Search folder option -->
+                <button type="button" id="nav-search-folders-btn" class="folder-item">
+                  <span class="folder-item-left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span id="search-folders-btn-label">Search Folder</span>
                   </span>
                 </button>
 
+                <!-- New (create/rename folder + subfolders with titled attachments) -->
                 <button type="button" id="nav-new-btn" class="folder-item" aria-expanded="false" aria-controls="nav-new-subfolders">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <line x1="12" y1="5" x2="12" y2="19"></line>
                       <line x1="5" y1="12" x2="19" y2="12"></line>
                     </svg>
-                    <span id="topbar-new-label">New</span>
+                    <span id="topbar-new-label">New Folder &amp; Subfolders</span>
                   </span>
                   <svg class="brand-folder-chevron" id="new-sub-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <polyline points="6 9 12 15 18 9"></polyline>
@@ -2356,6 +2742,16 @@
                 </button>
 
                 <div class="folder-sublist" id="nav-new-subfolders">
+                  <button type="button" id="nav-create-folder-btn" class="folder-subitem">
+                    <span class="folder-subitem-left">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                        <line x1="12" y1="11" x2="12" y2="17"></line>
+                        <line x1="9" y1="14" x2="15" y2="14"></line>
+                      </svg>
+                      <span class="folder-subitem-title" id="create-folder-sub-label">Create / Rename Folder</span>
+                    </span>
+                  </button>
                   <button type="button" id="nav-new-chat-btn" class="folder-subitem">
                     <span class="folder-subitem-left">
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2364,64 +2760,32 @@
                       <span class="folder-subitem-title" id="new-chat-sub-label">New conversation</span>
                     </span>
                   </button>
+                  <button type="button" id="nav-history-btn" class="folder-subitem">
+                    <span class="folder-subitem-left">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <polyline points="12 7 12 12 15 15"></polyline>
+                      </svg>
+                      <span class="folder-subitem-title" id="history-btn-label">Conversation History</span>
+                    </span>
+                  </button>
                   <div id="travel-subfolders-list"></div>
+                  <div id="custom-folders-nav-list"></div>
                 </div>
 
-                <div class="folder-divider"></div>
-
-                <button type="button" id="nav-mic-btn" class="folder-item">
+                <!-- Bucket list -->
+                <button type="button" id="nav-bucket-btn" class="folder-item">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                      <line x1="12" y1="19" x2="12" y2="22"></line>
+                      <polyline points="9 11 12 14 22 4"></polyline>
+                      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                     </svg>
-                    <span id="topbar-mic-label">Voice</span>
+                    <span id="bucket-btn-label">Bucket List</span>
                   </span>
-                  <span class="folder-item-status" id="folder-mic-status">Off</span>
+                  <span class="folder-item-status" id="folder-bucket-count"></span>
                 </button>
 
-                <button type="button" id="nav-tts-btn" class="folder-item">
-                  <span class="folder-item-left">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                    </svg>
-                    <span id="topbar-tts-label">Read</span>
-                  </span>
-                  <span class="folder-item-status" id="folder-tts-status">Off</span>
-                </button>
-
-                <div class="folder-lang-row">
-                  <span class="folder-lang-label">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <circle cx="12" cy="12" r="10"></circle>
-                      <line x1="2" y1="12" x2="22" y2="12"></line>
-                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-                    </svg>
-                    <span id="folder-lang-label">Language</span>
-                  </span>
-                  <div class="lang-switch" role="group" aria-label="Language">
-                    <button type="button" class="lang-btn" data-lang="en">EN</button>
-                    <button type="button" class="lang-btn" data-lang="es">ES</button>
-                  </div>
-                </div>
-
-                <button type="button" id="nav-translate-btn" class="folder-item">
-                  <span class="folder-item-left">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="m5 8 6 6"></path>
-                      <path d="m4 14 6-6 2-3"></path>
-                      <path d="M2 5h12"></path>
-                      <path d="M7 2h1"></path>
-                      <path d="m22 22-5-10-5 10"></path>
-                      <path d="M14 18h6"></path>
-                    </svg>
-                    <span id="translate-btn-label">Translate (AI)</span>
-                  </span>
-                  <span class="folder-item-status" id="folder-translate-status">All</span>
-                </button>
-
+                <!-- Website -->
                 <button type="button" id="nav-website-btn" class="folder-item" aria-expanded="false" aria-controls="nav-website-subfolders">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2440,41 +2804,54 @@
                   <div id="website-subfolders-list"></div>
                 </div>
 
-                <div class="folder-divider"></div>
-
-                <button type="button" id="nav-account-btn" class="folder-item">
+                <!-- AI language translation -->
+                <button type="button" id="nav-translate-btn" class="folder-item">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
+                      <path d="m5 8 6 6"></path>
+                      <path d="m4 14 6-6 2-3"></path>
+                      <path d="M2 5h12"></path>
+                      <path d="M7 2h1"></path>
+                      <path d="m22 22-5-10-5 10"></path>
+                      <path d="M14 18h6"></path>
                     </svg>
-                    <span id="account-btn-label">Account &amp; Login</span>
+                    <span id="translate-btn-label">AI Language Translation</span>
                   </span>
-                  <span class="folder-item-status" id="folder-account-status">Sign in</span>
+                  <span class="folder-item-status" id="folder-translate-status">All</span>
                 </button>
 
-                <button type="button" id="nav-bg-btn" class="folder-item">
-                  <span class="folder-item-left">
+                <!-- App language option English & Spanish -->
+                <div class="folder-lang-row">
+                  <span class="folder-lang-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="2" y1="12" x2="22" y2="12"></line>
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span id="folder-lang-label">App Language</span>
+                  </span>
+                  <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" class="lang-btn" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" data-lang="es">ES</button>
+                  </div>
+                </div>
+
+                <!-- Background + Upload Picture -->
+                <div class="folder-row-split">
+                  <button type="button" id="nav-bg-btn" class="folder-row-main">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                       <circle cx="8.5" cy="8.5" r="1.5"></circle>
                       <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
                     <span id="bg-btn-label">Background</span>
-                  </span>
-                </button>
+                  </button>
+                  <button type="button" id="nav-bg-upload-btn" class="folder-mini-btn" title="Upload Picture">
+                    <span id="bg-upload-btn-label">Upload Picture</span>
+                  </button>
+                </div>
 
-                <button type="button" id="nav-bg-upload-btn" class="folder-item">
-                  <span class="folder-item-left">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="17 8 12 3 7 8"></polyline>
-                      <line x1="12" y1="3" x2="12" y2="15"></line>
-                    </svg>
-                    <span id="bg-upload-btn-label">Upload Background Picture</span>
-                  </span>
-                </button>
-
+                <!-- Settings -->
                 <button type="button" id="nav-settings-btn" class="folder-item">
                   <span class="folder-item-left">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -2491,15 +2868,23 @@
                     <span id="settings-btn-label">Settings</span>
                   </span>
                 </button>
+
+                <div class="folder-divider"></div>
+
+                <!-- Delete account -->
+                <button type="button" id="nav-delete-account-btn" class="folder-item folder-item-danger">
+                  <span class="folder-item-left">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                    <span id="delete-account-nav-label">Delete Account</span>
+                  </span>
+                </button>
               </nav>
             </div>
           </div>
 
-          <span class="topbar-meta" id="topbar-meta">
-            <span class="mono" id="active-model-label">llama3.2:3b</span>
-            <span aria-hidden="true"> · </span>
-            <span id="active-bg-label">Spirit Collage</span>
-          </span>
         </header>
 
         <main class="chat-scroll" id="chat-scroll">
@@ -2519,6 +2904,41 @@
                 <input id="search-chats" type="search" class="field-input" placeholder="Search conversations..." />
               </div>
               <div id="chat-list" class="history-list-inline"></div>
+            </div>
+          </section>
+
+          <section class="page-panel" id="page-search-folders" style="display: none;">
+            <div class="page-panel-head">
+              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent); flex-shrink: 0;">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <h2 class="page-panel-title" id="search-folders-page-title">Search Folders &amp; Subfolders</h2>
+              </div>
+              <div class="history-footer-row">
+                <button type="button" id="search-open-history-btn" class="btn-ghost nav-btn">History</button>
+                <button type="button" class="btn-primary nav-back-btn" style="min-height: 34px; padding: 6px 12px;">Back</button>
+              </div>
+            </div>
+            <div class="page-panel-body">
+              <div class="field-group">
+                <input
+                  id="folder-search-input"
+                  type="search"
+                  class="field-input"
+                  placeholder="Search folders, subfolders, bills, itinerary, titled attachments, bucket list..."
+                />
+              </div>
+              <div class="travel-tabs" id="folder-search-filters">
+                <button type="button" class="travel-tab-btn active" data-search-filter="all">All</button>
+                <button type="button" class="travel-tab-btn" data-search-filter="folders">Folders</button>
+                <button type="button" class="travel-tab-btn" data-search-filter="attachments">Titled Attachments</button>
+                <button type="button" class="travel-tab-btn" data-search-filter="bucket">Bucket List</button>
+                <button type="button" class="travel-tab-btn" data-search-filter="website">Website</button>
+              </div>
+              <div class="travel-summary-bar" id="folder-search-summary"></div>
+              <div id="folder-search-results" class="travel-entries-list"></div>
             </div>
           </section>
 
@@ -2618,7 +3038,7 @@
 
               <div class="field-group">
                 <label for="assistant-name-input" class="field-label" id="lbl-assistant-name">Page & assistant name</label>
-                <input id="assistant-name-input" type="text" class="field-input" placeholder="My strength is my spirit" />
+                <input id="assistant-name-input" type="text" class="field-input" placeholder="Travel hub" />
               </div>
 
               <div class="field-group">
@@ -2691,11 +3111,36 @@
               </div>
               <div class="history-footer-row">
                 <button type="button" id="travel-translate-btn" class="btn-ghost nav-btn">Translate</button>
-                <button type="button" id="travel-ask-btn" class="btn-ghost nav-btn">Ask Spirit Guide</button>
+                <button type="button" id="travel-ask-btn" class="btn-ghost nav-btn">Ask Guide</button>
                 <button type="button" class="btn-primary nav-back-btn" style="min-height: 34px; padding: 6px 12px;">Back</button>
               </div>
             </div>
             <div class="page-panel-body">
+              <div class="folder-manager-card" id="travel-folder-manager">
+                <div class="folder-manager-row">
+                  <select id="travel-folder-scope-select" class="field-select" aria-label="Active Folder"></select>
+                  <button type="button" id="rename-folder-toggle-btn" class="btn-ghost" style="min-height: 36px; padding: 6px 11px;">Rename</button>
+                </div>
+
+                <div class="folder-manager-row" id="rename-folder-inline" style="display: none;">
+                  <select id="rename-target-select" class="field-select" style="max-width: 145px;" aria-label="Rename target"></select>
+                  <input id="rename-folder-input" type="text" class="field-input" placeholder="Enter new folder or subfolder name..." />
+                  <button type="button" id="rename-folder-save-btn" class="btn-primary" style="min-height: 36px; padding: 6px 12px;">Save Name</button>
+                  <button type="button" id="rename-folder-cancel-btn" class="btn-ghost" style="min-height: 36px; padding: 6px 10px;">Cancel</button>
+                </div>
+
+                <div class="travel-form-grid">
+                  <div class="folder-manager-row">
+                    <input id="new-folder-name-input" type="text" class="field-input" placeholder="New folder name (e.g. Japan Trip)..." />
+                    <button type="button" id="create-folder-btn" class="btn-ghost" style="min-height: 36px; padding: 6px 11px;">+ Folder</button>
+                  </div>
+                  <div class="folder-manager-row">
+                    <input id="new-subfolder-name-input" type="text" class="field-input" placeholder="New subfolder name (with attachments)..." />
+                    <button type="button" id="create-subfolder-btn" class="btn-ghost" style="min-height: 36px; padding: 6px 11px;">+ Subfolder</button>
+                  </div>
+                </div>
+              </div>
+
               <div class="travel-tabs" id="travel-folder-tabs"></div>
 
               <form id="travel-entry-form" class="field-group">
@@ -2720,7 +3165,7 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
                     </svg>
-                    <span id="lbl-travel-attach">Attach files, bills, photos or videos</span>
+                    <span id="lbl-travel-attach">Add titled attachments (itinerary, bills, photos, videos, reviews)</span>
                   </label>
                   <input id="travel-file-input" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt" style="font-size: 12px; max-width: 100%;" />
                 </div>
@@ -3050,6 +3495,49 @@
               </div>
 
               <div id="recaptcha-container"></div>
+
+              <!-- 11. DELETE ACCOUNT SECTION -->
+              <div id="account-delete-zone" class="danger-card">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                  <span class="field-label" id="lbl-delete-account-title" style="color: #f87171;">Delete Account</span>
+                </div>
+
+                <div id="delete-account-signedin-box" style="display: none; flex-direction: column; gap: 10px;">
+                  <div class="field-hint" id="lbl-delete-account-desc">
+                    Permanently delete your Travel hub account, stored cloud profile, and saved travel records. This action cannot be undone.
+                  </div>
+                  <div class="account-otp-row">
+                    <input
+                      id="delete-confirm-input"
+                      type="text"
+                      class="field-input mono"
+                      placeholder="Type DELETE to confirm"
+                      autocomplete="off"
+                    />
+                    <button type="button" id="delete-account-btn" class="btn-danger">Delete Account</button>
+                  </div>
+
+                  <div id="reauth-box" class="field-group" style="display: none; padding-top: 8px; border-top: 1px solid rgba(239, 68, 68, 0.35);">
+                    <div class="field-hint" id="lbl-reauth-hint">
+                      For security, please re-verify your identity before deleting your account:
+                    </div>
+                    <div class="account-otp-row" id="reauth-password-row">
+                      <input id="reauth-password-input" type="password" class="field-input" placeholder="Enter your password" autocomplete="current-password" />
+                      <button type="button" id="reauth-password-btn" class="btn-danger">Confirm &amp; Delete</button>
+                    </div>
+                    <button type="button" id="reauth-google-btn" class="google-btn">Re-verify with Google ID &amp; Delete</button>
+                  </div>
+                </div>
+
+                <div id="delete-account-signedout-box" style="display: flex; flex-direction: column; gap: 10px;">
+                  <div class="field-hint" id="lbl-delete-signedout-desc">
+                    Sign in above to permanently delete a registered cloud account, or clear your locally stored Travel hub folders and chats on this browser.
+                  </div>
+                  <div>
+                    <button type="button" id="clear-local-data-btn" class="btn-ghost" style="border-color: rgba(239, 68, 68, 0.45); color: #f87171;">Clear Local Travel hub Data</button>
+                  </div>
+                </div>
+              </div>
             </div>
           </section>
         </main>
@@ -3134,6 +3622,66 @@
             </div>
           </form>
         </footer>
+
+        <div class="corner-ask-dock" id="corner-ask-dock">
+          <div class="corner-ask-popover" id="corner-ask-popover" role="dialog" aria-label="Ask anything or use the microphone">
+            <div class="corner-ask-popover-head">
+              <span class="corner-ask-popover-title">
+                <img
+                  src="/src/assets/images/ask_smiley_icon_1797359245789.jpg"
+                  alt=""
+                  class="corner-ask-mini-avatar"
+                  referrerpolicy="no-referrer"
+                />
+                <span id="corner-ask-popover-title">Ask</span>
+              </span>
+              <button type="button" id="corner-ask-close-btn" class="corner-ask-close" aria-label="Close">×</button>
+            </div>
+            <form id="corner-ask-form" class="corner-ask-form">
+              <textarea
+                id="corner-ask-input"
+                class="corner-ask-input"
+                rows="2"
+                placeholder="Ask anything or use the microphone..."
+              ></textarea>
+              <div class="corner-ask-actions">
+                <button type="button" id="corner-ask-mic-btn" class="tool-toggle" title="Voice">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="22"></line>
+                  </svg>
+                  <span id="corner-ask-mic-label">Voice</span>
+                </button>
+                <button type="submit" id="corner-ask-send-btn" class="btn-primary" disabled>
+                  <span id="corner-ask-send-label">Send</span>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <button
+            type="button"
+            id="corner-ask-btn"
+            class="corner-ask-btn"
+            title="Ask"
+            aria-label="Ask"
+            aria-expanded="false"
+            aria-controls="corner-ask-popover"
+          >
+            <img
+              src="/src/assets/images/ask_smiley_icon_1797359245789.jpg"
+              alt="Ask"
+              class="corner-ask-avatar"
+              referrerpolicy="no-referrer"
+            />
+            <span class="corner-ask-name" id="corner-ask-label">Ask</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -3144,7 +3692,7 @@
 
         const I18N = {
           en: {
-            defaultName: "My strength is my spirit",
+            defaultName: "Travel hub",
             newChatTitle: "New conversation",
             newBtn: "+ New",
             topbarNewBtn: "New",
@@ -3168,6 +3716,7 @@
             topbarReadBtn: "Read",
             muteBtn: "Mute",
             sendBtn: "Send",
+            askCornerLabel: "Ask",
             drawerTitle: "Customize",
             tabBg: "Background",
             tabAi: "Model & Language",
@@ -3231,19 +3780,19 @@
             posTop: "Top",
             posBottomLeft: "Bottom left",
             posBottomRight: "Bottom right",
-            travelAskGuide: "Ask Spirit Guide",
-            travelAttachLabel: "Attach files, bills, photos or videos",
+            travelAskGuide: "Ask Travel Guide",
+            travelAttachLabel: "Add titled attachments (itinerary, bills, photos, videos, reviews)",
             travelSaveBtn: "Save to folder",
             travelSharePack: "Share Journey Pack",
             travelShareCopied: "Journey pack copied to share",
             travelSavedToast: "Saved to folder",
-            travelEmpty: "No entries yet. Add details or attach files above.",
+            travelEmpty: "No entries yet. Add details or titled attachments above.",
             travelTotalLabel: "Total recorded",
             travelEntriesCount: "entries",
             travelAttachmentsCount: "attachments",
             travelDoneLabel: "Completed",
             travelPromptPrefix: "Help me plan and enrich my",
-            translateBtn: "Translate (AI)",
+            translateBtn: "AI Language Translation",
             translateAction: "Translate",
             translatePageTitle: "AI Translate — All Languages",
             translateAllBadge: "All",
@@ -3271,7 +3820,7 @@
             translateToChat: "Send to Guide",
             translatePronunciation: "Pronunciation",
             translateNotes: "Travel & usage note",
-            translateAutoChatLabel: "Reply in my selected target language when chatting with Spirit Guide",
+            translateAutoChatLabel: "Reply in my selected target language when chatting with Travel Guide",
             translateHistoryLabel: "Recent translations",
             translateHistoryEmpty: "Your AI translations will appear here for quick offline access.",
             translateErrorEmpty: "Enter some text to translate first.",
@@ -3314,41 +3863,32 @@
                 notesLabel: "Ticket & seat notes",
                 notesPh: "Car 4, Seat 12A, return open...",
               },
-              cities: {
-                title: "Cities Travelled",
-                titleLabel: "City & country",
-                titlePh: "Kyoto, Japan",
-                metaLabel: "Dates visited",
-                metaPh: "Oct 2026 · 5 days",
-                notesLabel: "Spirit & memories",
-                notesPh: "Early morning walk through bamboo groves...",
+              city_tour_plan: {
+                title: "City Tour Plan",
+                titleLabel: "City & tour route",
+                titlePh: "Kyoto · Old Town & Temple Walk",
+                metaLabel: "Date & stops",
+                metaPh: "Day 2 · 09:00–17:00",
+                notesLabel: "Stops, tickets & timing",
+                notesPh: "Morning walk, lunch stop, evening lantern alley...",
               },
               photos_videos: {
                 title: "Photos & Videos",
                 titleLabel: "Album or moment title",
-                titlePh: "Waterfall Sunset & Butterflies",
+                titlePh: "Waterfall Sunset & Scenic Overlook",
                 metaLabel: "Location & date",
                 metaPh: "Blue Ridge Trail · Dec 21",
                 notesLabel: "Story behind the moment",
                 notesPh: "Captured right after the rain cleared...",
               },
-              share: {
-                title: "Share with Travel Partner",
-                titleLabel: "Travel partner name or contact",
-                titlePh: "Alex · alex@example.com",
-                metaLabel: "Shared trip & dates",
-                metaPh: "Winter Retreat · Dec 20–27",
-                notesLabel: "Message or shared checklist",
-                notesPh: "Sharing our itinerary, bookings, and bill summary...",
-              },
-              best_places: {
-                title: "Best Places to Visit",
-                titleLabel: "Place name",
+              place_reviews: {
+                title: "Reviews of Visited Places",
+                titleLabel: "Visited place name",
                 titlePh: "Emerald Falls Overlook",
-                metaLabel: "City / Region & best time",
-                metaPh: "Highlands · Sunrise",
-                notesLabel: "Why it inspires you",
-                notesPh: "Peaceful mist, panoramic mountain trail...",
+                metaLabel: "Rating & city (e.g. 5/5 · Highlands)",
+                metaPh: "5/5 · Sunrise visit",
+                notesLabel: "Review & tips for next time",
+                notesPh: "Best light at dawn, bring warm jacket...",
               },
               bucket_list: {
                 title: "Bucket List",
@@ -3357,7 +3897,7 @@
                 metaLabel: "Target season or place",
                 metaPh: "Lapland · Winter",
                 notesLabel: "Intentions & inspiration",
-                notesPh: "Stay in a glass cabin and journal under the aurora...",
+                notesPh: "Stay in a glass cabin under the aurora...",
               },
             },
             websiteBtn: "Website",
@@ -3473,9 +4013,55 @@
             msgOtpVerified: "Phone OTP verified! Your account is secured.",
             msgVerifyEmailSent: "Verification email sent. Click the link in your inbox, then tap Refresh Status.",
             msgSignedOut: "Signed out.",
+            searchFoldersBtn: "Search Folder",
+            searchFoldersTitle: "Search Folders & Subfolders",
+            searchFoldersPh: "Search folders, subfolders, bills, itinerary, titled attachments, bucket list...",
+            searchFilterAll: "All",
+            searchFilterFolders: "Folders",
+            searchFilterAttachments: "Titled Attachments",
+            searchFilterBucket: "Bucket List",
+            searchFilterWebsite: "Website",
+            searchEmpty: "No matching folders, subfolders, or attachments found.",
+            newFolderMenuLabel: "New Folder & Subfolders",
+            quickPrevBtn: "Previous",
+            previousSectionTitle: "Go to previous section",
+            noPreviousSection: "No previous section",
+            quickNewFolderBtn: "New Folder",
+            quickAccountBtn: "Account",
+            createRenameFolderLabel: "Create / Rename Folder",
+            bucketListBtn: "Bucket List",
+            appLanguageLabel: "App Language",
+            typeModeBtn: "Type",
+            modeRowLabel: "Read / Type / Voice",
+            deleteAccountMenuBtn: "Delete Account",
+            defaultTravelHubScope: "Travel hub (Default Subfolders)",
+            renameBtn: "Rename",
+            saveNameBtn: "Save Name",
+            cancelBtn: "Cancel",
+            newFolderPh: "New folder name (e.g. Japan Trip)...",
+            addFolderBtn: "+ Folder",
+            newSubfolderPh: "New subfolder name (with attachments)...",
+            addSubfolderBtn: "+ Subfolder",
+            renamePh: "Enter new folder or subfolder name...",
+            attTitlePh: "Attachment title...",
+            folderCreatedToast: "Folder created",
+            subfolderCreatedToast: "Subfolder created",
+            folderRenamedToast: "Name updated",
+            deleteAccountTitle: "Delete Account",
+            deleteAccountDesc: "Permanently delete your Travel hub account, stored cloud profile, and saved travel records. This action cannot be undone.",
+            deleteConfirmPh: "Type DELETE to confirm",
+            deleteAccountBtn: "Delete Account",
+            reauthHint: "For security, please re-verify your identity before deleting your account:",
+            reauthPasswordBtn: "Confirm & Delete",
+            reauthGoogleBtn: "Re-verify with Google ID & Delete",
+            deleteSignedOutDesc: "Sign in above to permanently delete a registered cloud account, or clear your locally stored Travel hub folders and chats on this browser.",
+            clearLocalBtn: "Clear Local Travel hub Data",
+            errTypeDelete: "Please type DELETE to confirm account deletion.",
+            msgAccountDeleted: "Your account has been permanently deleted.",
+            msgLocalCleared: "Local Travel hub data cleared.",
           },
           es: {
-            defaultName: "My strength is my spirit",
+            defaultName: "Travel hub",
             newChatTitle: "Nueva conversación",
             newBtn: "+ Nuevo",
             topbarNewBtn: "Nuevo",
@@ -3499,6 +4085,7 @@
             topbarReadBtn: "Leer",
             muteBtn: "Silenciar",
             sendBtn: "Enviar",
+            askCornerLabel: "Preguntar",
             drawerTitle: "Personalizar",
             tabBg: "Fondo y color",
             tabAi: "Modelo e idioma",
@@ -3563,18 +4150,18 @@
             posBottomLeft: "Abajo izq.",
             posBottomRight: "Abajo der.",
             travelAskGuide: "Consultar Guía",
-            travelAttachLabel: "Adjuntar archivos, facturas, fotos o videos",
+            travelAttachLabel: "Adjuntar archivos con título (itinerario, facturas, fotos, videos, reseñas)",
             travelSaveBtn: "Guardar en carpeta",
             travelSharePack: "Compartir resumen de viaje",
             travelShareCopied: "Resumen de viaje copiado para compartir",
             travelSavedToast: "Guardado en la carpeta",
-            travelEmpty: "Aún no hay registros. Agrega detalles o adjunta archivos arriba.",
+            travelEmpty: "Aún no hay registros. Agrega detalles o adjunta archivos con título arriba.",
             travelTotalLabel: "Total registrado",
             travelEntriesCount: "registros",
             travelAttachmentsCount: "adjuntos",
             travelDoneLabel: "Completado",
             travelPromptPrefix: "Ayúdame a planificar y enriquecer mi carpeta de",
-            translateBtn: "Traducir (IA)",
+            translateBtn: "Traducción IA",
             translateAction: "Traducir",
             translatePageTitle: "Traductor IA — Todos los idiomas",
             translateAllBadge: "Todos",
@@ -3645,14 +4232,14 @@
                 notesLabel: "Detalles del boleto",
                 notesPh: "Vagón 4, Asiento 12A...",
               },
-              cities: {
-                title: "Ciudades Visitadas",
-                titleLabel: "Ciudad y país",
-                titlePh: "Kioto, Japón",
-                metaLabel: "Fechas de visita",
-                metaPh: "Oct 2026 · 5 días",
-                notesLabel: "Recuerdos e inspiración",
-                notesPh: "Caminata al amanecer por el bosque de bambú...",
+              city_tour_plan: {
+                title: "Plan de Tour Urbano",
+                titleLabel: "Ciudad y ruta del tour",
+                titlePh: "Kioto · Casco Antiguo y Templos",
+                metaLabel: "Fecha y paradas",
+                metaPh: "Día 2 · 09:00–17:00",
+                notesLabel: "Paradas, entradas y horarios",
+                notesPh: "Paseo matutino, almuerzo, callejón al atardecer...",
               },
               photos_videos: {
                 title: "Fotos y Videos",
@@ -3663,23 +4250,14 @@
                 notesLabel: "Historia del momento",
                 notesPh: "Capturado justo después de la lluvia...",
               },
-              share: {
-                title: "Compartir con Compañero de Viaje",
-                titleLabel: "Nombre o contacto del compañero",
-                titlePh: "Alex · alex@ejemplo.com",
-                metaLabel: "Viaje y fechas",
-                metaPh: "Retiro de Invierno · 20–27 Dic",
-                notesLabel: "Mensaje o lista compartida",
-                notesPh: "Comparto nuestro itinerario, reservas y gastos...",
-              },
-              best_places: {
-                title: "Mejores Lugares para Visitar",
-                titleLabel: "Nombre del lugar",
+              place_reviews: {
+                title: "Reseñas de Lugares Visitados",
+                titleLabel: "Nombre del lugar visitado",
                 titlePh: "Mirador Cascada Esmeralda",
-                metaLabel: "Ciudad / Región y mejor hora",
-                metaPh: "Montañas · Amanecer",
-                notesLabel: "Por qué inspira",
-                notesPh: "Bruma tranquila y vista panorámica...",
+                metaLabel: "Calificación y ciudad (ej. 5/5 · Montañas)",
+                metaPh: "5/5 · Amanecer",
+                notesLabel: "Reseña y consejos",
+                notesPh: "Mejor luz al amanecer, llevar abrigo...",
               },
               bucket_list: {
                 title: "Lista de Deseos",
@@ -3804,6 +4382,52 @@
             msgOtpVerified: "¡OTP verificado! Tu cuenta está protegida.",
             msgVerifyEmailSent: "Correo de verificación enviado. Confírmalo y pulsa Actualizar estado.",
             msgSignedOut: "Sesión cerrada.",
+            searchFoldersBtn: "Buscar Carpeta",
+            searchFoldersTitle: "Buscar Carpetas y Subcarpetas",
+            searchFoldersPh: "Buscar carpetas, subcarpetas, facturas, itinerario, adjuntos, deseos...",
+            searchFilterAll: "Todo",
+            searchFilterFolders: "Carpetas",
+            searchFilterAttachments: "Adjuntos con Título",
+            searchFilterBucket: "Lista de Deseos",
+            searchFilterWebsite: "Sitio Web",
+            searchEmpty: "No se encontraron carpetas ni adjuntos coincidentes.",
+            newFolderMenuLabel: "Nueva Carpeta y Subcarpetas",
+            quickPrevBtn: "Anterior",
+            previousSectionTitle: "Ir a la sección anterior",
+            noPreviousSection: "No hay sección anterior",
+            quickNewFolderBtn: "Nueva Carpeta",
+            quickAccountBtn: "Cuenta",
+            createRenameFolderLabel: "Crear / Renombrar Carpeta",
+            bucketListBtn: "Lista de Deseos",
+            appLanguageLabel: "Idioma de la App",
+            typeModeBtn: "Escribir",
+            modeRowLabel: "Leer / Escribir / Voz",
+            deleteAccountMenuBtn: "Eliminar Cuenta",
+            defaultTravelHubScope: "Travel hub (Subcarpetas principales)",
+            renameBtn: "Renombrar",
+            saveNameBtn: "Guardar nombre",
+            cancelBtn: "Cancelar",
+            newFolderPh: "Nombre de nueva carpeta (ej. Viaje Japón)...",
+            addFolderBtn: "+ Carpeta",
+            newSubfolderPh: "Nueva subcarpeta (con adjuntos)...",
+            addSubfolderBtn: "+ Subcarpeta",
+            renamePh: "Escribe el nuevo nombre...",
+            attTitlePh: "Título del adjunto...",
+            folderCreatedToast: "Carpeta creada",
+            subfolderCreatedToast: "Subcarpeta creada",
+            folderRenamedToast: "Nombre actualizado",
+            deleteAccountTitle: "Eliminar Cuenta",
+            deleteAccountDesc: "Elimina permanentemente tu cuenta de Travel hub, tu perfil en la nube y tus registros de viaje. Esta acción no se puede deshacer.",
+            deleteConfirmPh: "Escribe DELETE para confirmar",
+            deleteAccountBtn: "Eliminar Cuenta",
+            reauthHint: "Por seguridad, verifica nuevamente tu identidad antes de eliminar tu cuenta:",
+            reauthPasswordBtn: "Confirmar y Eliminar",
+            reauthGoogleBtn: "Verificar con Google ID y Eliminar",
+            deleteSignedOutDesc: "Inicia sesión arriba para eliminar una cuenta en la nube o borra los datos guardados localmente en este navegador.",
+            clearLocalBtn: "Borrar datos locales",
+            errTypeDelete: "Escribe DELETE para confirmar la eliminación.",
+            msgAccountDeleted: "Tu cuenta ha sido eliminada permanentemente.",
+            msgLocalCleared: "Datos locales de Travel hub borrados.",
           },
         };
 
@@ -3925,16 +4549,15 @@
           "hotel",
           "restaurant_bills",
           "transport_bills",
-          "cities",
+          "city_tour_plan",
           "photos_videos",
-          "share",
-          "best_places",
-          "bucket_list",
+          "place_reviews",
         ];
 
         function emptyTravelFolders() {
           const out = {};
           for (const id of TRAVEL_FOLDER_ORDER) out[id] = [];
+          out.bucket_list = [];
           return out;
         }
 
@@ -4010,7 +4633,7 @@
           const initialId = uid();
           return {
             lang: "en",
-            assistantName: "My strength is my spirit",
+            assistantName: "Travel hub",
             model: "llama3.2:3b",
             systemPrompt: "",
             bgMode: "nature",
@@ -4028,7 +4651,11 @@
             composerX: null,
             composerY: null,
             activeTravelFolder: "itinerary",
+            activeFolderGroup: "default",
             travelFolders: emptyTravelFolders(),
+            customFolders: [],
+            customSubfolders: [],
+            folderNameOverrides: {},
             activeWebsiteCategory: "all",
             websiteLinks: [],
             translateSource: "auto",
@@ -4053,8 +4680,20 @@
         function normalizeTravelFolders(rawFolders) {
           const out = emptyTravelFolders();
           if (rawFolders && typeof rawFolders === "object") {
-            for (const id of TRAVEL_FOLDER_ORDER) {
+            for (const id of [...TRAVEL_FOLDER_ORDER, "bucket_list"]) {
               if (Array.isArray(rawFolders[id])) out[id] = rawFolders[id];
+            }
+            if (Array.isArray(rawFolders.cities) && rawFolders.cities.length > 0) {
+              out.city_tour_plan = [...out.city_tour_plan, ...rawFolders.cities];
+            }
+            if (Array.isArray(rawFolders.best_places) && rawFolders.best_places.length > 0) {
+              out.place_reviews = [...out.place_reviews, ...rawFolders.best_places];
+            }
+            if (Array.isArray(rawFolders.share) && rawFolders.share.length > 0) {
+              out.itinerary = [...out.itinerary, ...rawFolders.share];
+            }
+            for (const [key, val] of Object.entries(rawFolders)) {
+              if (!out[key] && Array.isArray(val)) out[key] = val;
             }
           }
           return out;
@@ -4067,13 +4706,22 @@
             if (raw) {
               const parsed = JSON.parse(raw);
               const merged = { ...base, ...parsed };
+              if (!merged.assistantName || merged.assistantName === "My strength is my spirit" || merged.assistantName === "Travel Hub") {
+                merged.assistantName = "Travel hub";
+              }
               if (merged.lang !== "en" && merged.lang !== "es") merged.lang = "en";
               if (!["small", "medium", "large"].includes(merged.composerSize)) merged.composerSize = "small";
               if (!["bottom", "center", "top", "bottom-left", "bottom-right", "custom"].includes(merged.composerPos)) {
                 merged.composerPos = "bottom";
               }
-              if (!TRAVEL_FOLDER_ORDER.includes(merged.activeTravelFolder)) merged.activeTravelFolder = "itinerary";
               merged.travelFolders = normalizeTravelFolders(merged.travelFolders);
+              if (!Array.isArray(merged.customFolders)) merged.customFolders = [];
+              if (!Array.isArray(merged.customSubfolders)) merged.customSubfolders = [];
+              if (!merged.folderNameOverrides || typeof merged.folderNameOverrides !== "object") {
+                merged.folderNameOverrides = {};
+              }
+              if (!merged.activeFolderGroup) merged.activeFolderGroup = "default";
+              if (!merged.activeTravelFolder) merged.activeTravelFolder = "itinerary";
               if (merged.activeWebsiteCategory !== "all" && !WEBSITE_CATEGORY_ORDER.includes(merged.activeWebsiteCategory)) {
                 merged.activeWebsiteCategory = "all";
               }
@@ -4098,7 +4746,12 @@
                 }
                 if (prev.lang === "en" || prev.lang === "es") base.lang = prev.lang;
                 if (prev.model) base.model = prev.model;
-                if (prev.assistantName && prev.assistantName !== "Nexo" && prev.assistantName !== "Mi asistente") {
+                if (
+                  prev.assistantName &&
+                  prev.assistantName !== "Nexo" &&
+                  prev.assistantName !== "Mi asistente" &&
+                  prev.assistantName !== "My strength is my spirit"
+                ) {
                   base.assistantName = prev.assistantName;
                 }
                 if (prev.systemPrompt) base.systemPrompt = prev.systemPrompt;
@@ -4123,11 +4776,16 @@
 
         let state = loadState();
         let activePage = "chat";
+        let sectionHistory = [];
+        let currentSectionSnapshot = null;
+        let activeSearchFilter = "all";
         let isSending = false;
         let searchQuery = "";
         let confirmClearArmed = false;
         let recognition = null;
         let isListening = false;
+        let cornerRecognition = null;
+        let isCornerMicListening = false;
         let isTranslating = false;
         let lastTranslation = null;
         let pendingTravelFiles = [];
@@ -4144,17 +4802,21 @@
           navFolderBtn: document.getElementById("nav-folder-btn"),
           navFolderMenu: document.getElementById("nav-folder-menu"),
           folderLangLabel: document.getElementById("folder-lang-label"),
-          folderMicStatus: document.getElementById("folder-mic-status"),
-          folderTtsStatus: document.getElementById("folder-tts-status"),
           navHistoryBtn: document.getElementById("nav-history-btn"),
+          navSearchFoldersBtn: document.getElementById("nav-search-folders-btn"),
+          searchFoldersBtnLabel: document.getElementById("search-folders-btn-label"),
           navNewBtn: document.getElementById("nav-new-btn"),
           navNewSubfolders: document.getElementById("nav-new-subfolders"),
           newSubChevron: document.getElementById("new-sub-chevron"),
+          navCreateFolderBtn: document.getElementById("nav-create-folder-btn"),
+          createFolderSubLabel: document.getElementById("create-folder-sub-label"),
           navNewChatBtn: document.getElementById("nav-new-chat-btn"),
           newChatSubLabel: document.getElementById("new-chat-sub-label"),
           travelSubfoldersList: document.getElementById("travel-subfolders-list"),
-          navMicBtn: document.getElementById("nav-mic-btn"),
-          navTtsBtn: document.getElementById("nav-tts-btn"),
+          customFoldersNavList: document.getElementById("custom-folders-nav-list"),
+          navBucketBtn: document.getElementById("nav-bucket-btn"),
+          bucketBtnLabel: document.getElementById("bucket-btn-label"),
+          folderBucketCount: document.getElementById("folder-bucket-count"),
           navTranslateBtn: document.getElementById("nav-translate-btn"),
           translateBtnLabel: document.getElementById("translate-btn-label"),
           folderTranslateStatus: document.getElementById("folder-translate-status"),
@@ -4166,32 +4828,76 @@
           navAccountBtn: document.getElementById("nav-account-btn"),
           accountBtnLabel: document.getElementById("account-btn-label"),
           folderAccountStatus: document.getElementById("folder-account-status"),
+          navDeleteAccountBtn: document.getElementById("nav-delete-account-btn"),
+          deleteAccountNavLabel: document.getElementById("delete-account-nav-label"),
           navBgBtn: document.getElementById("nav-bg-btn"),
           navBgUploadBtn: document.getElementById("nav-bg-upload-btn"),
           bgUploadBtnLabel: document.getElementById("bg-upload-btn-label"),
           navSettingsBtn: document.getElementById("nav-settings-btn"),
           historyBtnLabel: document.getElementById("history-btn-label"),
           topbarNewLabel: document.getElementById("topbar-new-label"),
-          topbarMicLabel: document.getElementById("topbar-mic-label"),
-          topbarTtsLabel: document.getElementById("topbar-tts-label"),
           searchChats: document.getElementById("search-chats"),
           chatList: document.getElementById("chat-list"),
           exportMdBtn: document.getElementById("export-md-btn"),
           clearChatsBtn: document.getElementById("clear-chats-btn"),
           topbarTitle: document.getElementById("topbar-title"),
-          activeModelLabel: document.getElementById("active-model-label"),
-          activeBgLabel: document.getElementById("active-bg-label"),
+          cornerAskDock: document.getElementById("corner-ask-dock"),
+          cornerAskPopover: document.getElementById("corner-ask-popover"),
+          cornerAskPopoverTitle: document.getElementById("corner-ask-popover-title"),
+          cornerAskCloseBtn: document.getElementById("corner-ask-close-btn"),
+          cornerAskForm: document.getElementById("corner-ask-form"),
+          cornerAskInput: document.getElementById("corner-ask-input"),
+          cornerAskMicBtn: document.getElementById("corner-ask-mic-btn"),
+          cornerAskMicLabel: document.getElementById("corner-ask-mic-label"),
+          cornerAskSendBtn: document.getElementById("corner-ask-send-btn"),
+          cornerAskSendLabel: document.getElementById("corner-ask-send-label"),
+          cornerAskBtn: document.getElementById("corner-ask-btn"),
+          cornerAskLabel: document.getElementById("corner-ask-label"),
           bgBtnLabel: document.getElementById("bg-btn-label"),
           settingsBtnLabel: document.getElementById("settings-btn-label"),
           chatScroll: document.getElementById("chat-scroll"),
           chatInner: document.getElementById("page-chat"),
           pageHistory: document.getElementById("page-history"),
+          pageSearchFolders: document.getElementById("page-search-folders"),
+          searchFoldersPageTitle: document.getElementById("search-folders-page-title"),
+          searchOpenHistoryBtn: document.getElementById("search-open-history-btn"),
+          folderSearchInput: document.getElementById("folder-search-input"),
+          folderSearchFilters: document.getElementById("folder-search-filters"),
+          folderSearchSummary: document.getElementById("folder-search-summary"),
+          folderSearchResults: document.getElementById("folder-search-results"),
           pageBackground: document.getElementById("page-background"),
           pageSettings: document.getElementById("page-settings"),
           pageTravelFolder: document.getElementById("page-travel-folder"),
+          travelFolderManager: document.getElementById("travel-folder-manager"),
+          travelFolderScopeSelect: document.getElementById("travel-folder-scope-select"),
+          renameFolderToggleBtn: document.getElementById("rename-folder-toggle-btn"),
+          renameFolderInline: document.getElementById("rename-folder-inline"),
+          renameTargetSelect: document.getElementById("rename-target-select"),
+          renameFolderInput: document.getElementById("rename-folder-input"),
+          renameFolderSaveBtn: document.getElementById("rename-folder-save-btn"),
+          renameFolderCancelBtn: document.getElementById("rename-folder-cancel-btn"),
+          newFolderNameInput: document.getElementById("new-folder-name-input"),
+          createFolderBtn: document.getElementById("create-folder-btn"),
+          newSubfolderNameInput: document.getElementById("new-subfolder-name-input"),
+          createSubfolderBtn: document.getElementById("create-subfolder-btn"),
           pageTranslate: document.getElementById("page-translate"),
           pageWebsite: document.getElementById("page-website"),
           pageAccount: document.getElementById("page-account"),
+          accountDeleteZone: document.getElementById("account-delete-zone"),
+          lblDeleteAccountTitle: document.getElementById("lbl-delete-account-title"),
+          deleteAccountSignedinBox: document.getElementById("delete-account-signedin-box"),
+          lblDeleteAccountDesc: document.getElementById("lbl-delete-account-desc"),
+          deleteConfirmInput: document.getElementById("delete-confirm-input"),
+          deleteAccountBtn: document.getElementById("delete-account-btn"),
+          reauthBox: document.getElementById("reauth-box"),
+          lblReauthHint: document.getElementById("lbl-reauth-hint"),
+          reauthPasswordRow: document.getElementById("reauth-password-row"),
+          reauthPasswordInput: document.getElementById("reauth-password-input"),
+          reauthPasswordBtn: document.getElementById("reauth-password-btn"),
+          reauthGoogleBtn: document.getElementById("reauth-google-btn"),
+          deleteAccountSignedoutBox: document.getElementById("delete-account-signedout-box"),
+          lblDeleteSignedoutDesc: document.getElementById("lbl-delete-signedout-desc"),
+          clearLocalDataBtn: document.getElementById("clear-local-data-btn"),
           bgDropzone: document.getElementById("bg-dropzone"),
           bgPreviewThumb: document.getElementById("bg-preview-thumb"),
           bgPreviewImg: document.getElementById("bg-preview-img"),
@@ -4381,8 +5087,10 @@
         function saveState() {
           try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            return true;
           } catch {
-            // ignore quota errors
+            showToast(state.lang === "es" ? "Almacenamiento lleno. Reduce imágenes adjuntas." : "Storage full. Please remove large pictures or entries.");
+            return false;
           }
         }
 
@@ -4411,19 +5119,35 @@
           document.querySelectorAll(".lang-btn").forEach((b) => {
             b.classList.toggle("active", b.getAttribute("data-lang") === state.lang);
           });
-          els.folderLangLabel.textContent = copy.langShort;
-          els.folderMicStatus.textContent = isListening ? copy.statusOn : copy.statusOff;
-          els.folderTtsStatus.textContent = state.autoRead ? copy.statusOn : copy.statusOff;
-          els.topbarNewLabel.textContent = copy.topbarNewBtn;
+          els.folderLangLabel.textContent = copy.appLanguageLabel || copy.langShort;
+          els.topbarNewLabel.textContent = copy.newFolderMenuLabel || copy.topbarNewBtn;
+          els.createFolderSubLabel.textContent = copy.createRenameFolderLabel;
           els.historyBtnLabel.textContent = copy.historyBtn;
           els.historyPageTitle.textContent = copy.historyBtn;
+          els.searchFoldersBtnLabel.textContent = copy.searchFoldersBtn;
+          els.searchFoldersPageTitle.textContent = copy.searchFoldersTitle;
+          els.searchOpenHistoryBtn.textContent = copy.historyBtn;
+          els.folderSearchInput.placeholder = copy.searchFoldersPh;
+          const sfMap = {
+            all: copy.searchFilterAll,
+            folders: copy.searchFilterFolders,
+            attachments: copy.searchFilterAttachments,
+            bucket: copy.searchFilterBucket,
+            website: copy.searchFilterWebsite,
+          };
+          document.querySelectorAll("[data-search-filter]").forEach((b) => {
+            const k = b.getAttribute("data-search-filter");
+            if (sfMap[k]) b.textContent = sfMap[k];
+          });
+          els.bucketBtnLabel.textContent = copy.bucketListBtn;
+          const bucketCount = (state.travelFolders?.bucket_list || []).length;
+          els.folderBucketCount.textContent = bucketCount > 0 ? String(bucketCount) : "";
           els.bgPageTitle.textContent = copy.bgBtn;
           els.settingsPageTitle.textContent = copy.settingsBtn;
           document.querySelectorAll(".nav-back-btn").forEach((b) => {
             b.textContent = copy.backToGuide;
           });
-          els.topbarMicLabel.textContent = isListening ? copy.listeningBtn : copy.voiceBtn;
-          els.topbarTtsLabel.textContent = copy.topbarReadBtn;
+          els.deleteAccountNavLabel.textContent = copy.deleteAccountMenuBtn;
           els.searchChats.placeholder = copy.searchPlaceholder;
           els.exportMdBtn.textContent = copy.exportMd;
           if (!confirmClearArmed) {
@@ -4474,11 +5198,27 @@
           els.lblAssistantName.textContent = copy.assistantNameLabel;
           els.lblActiveModel.textContent = copy.activeModelLabel;
           els.modelCustomInput.placeholder = copy.modelPlaceholder;
+          els.cornerAskLabel.textContent = copy.askCornerLabel;
+          els.cornerAskPopoverTitle.textContent = copy.askCornerLabel;
+          els.cornerAskInput.placeholder = copy.composerPlaceholder;
+          els.cornerAskMicLabel.textContent = isCornerMicListening ? copy.listeningBtn : copy.voiceBtn;
+          els.cornerAskMicBtn.title = copy.voiceBtn;
+          els.cornerAskSendLabel.textContent = copy.sendBtn;
+          els.cornerAskBtn.title = copy.askCornerLabel;
+          els.cornerAskBtn.setAttribute("aria-label", copy.askCornerLabel);
           els.lblModelHint.textContent = copy.modelHint;
           els.lblSystemPrompt.textContent = copy.systemPromptLabel;
           els.systemPromptInput.placeholder = copy.systemPromptPlaceholder;
           els.drawerLangSelect.value = state.lang;
           els.newChatSubLabel.textContent = copy.newChatTitle;
+          els.renameFolderToggleBtn.textContent = copy.renameBtn;
+          els.renameFolderInput.placeholder = copy.renamePh;
+          els.renameFolderSaveBtn.textContent = copy.saveNameBtn;
+          els.renameFolderCancelBtn.textContent = copy.cancelBtn;
+          els.newFolderNameInput.placeholder = copy.newFolderPh;
+          els.createFolderBtn.textContent = copy.addFolderBtn;
+          els.newSubfolderNameInput.placeholder = copy.newSubfolderPh;
+          els.createSubfolderBtn.textContent = copy.addSubfolderBtn;
           els.travelAskBtn.textContent = copy.travelAskGuide;
           els.travelTranslateBtn.textContent = copy.translateFolders;
           els.lblTravelAttach.textContent = copy.travelAttachLabel;
@@ -4561,12 +5301,22 @@
           els.lblLinkOtpTitle.textContent = copy.linkOtpTitle;
           els.linkOtpSendBtn.textContent = copy.otpSendBtn;
           els.linkOtpVerifyBtn.textContent = copy.confirmOtpBtn;
+          els.lblDeleteAccountTitle.textContent = copy.deleteAccountTitle;
+          els.lblDeleteAccountDesc.textContent = copy.deleteAccountDesc;
+          els.deleteConfirmInput.placeholder = copy.deleteConfirmPh;
+          els.deleteAccountBtn.textContent = copy.deleteAccountBtn;
+          els.lblReauthHint.textContent = copy.reauthHint;
+          els.reauthPasswordBtn.textContent = copy.reauthPasswordBtn;
+          els.reauthGoogleBtn.textContent = copy.reauthGoogleBtn;
+          els.lblDeleteSignedoutDesc.textContent = copy.deleteSignedOutDesc;
+          els.clearLocalDataBtn.textContent = copy.clearLocalBtn;
           renderAccountStatus();
           renderWebsiteSubfolders();
           renderTranslateControls();
           renderTravelSubfolders();
           if (activePage === "travel") renderTravelFolderPage();
           if (activePage === "website") renderWebsitePage();
+          if (activePage === "search") renderSearchFolders();
         }
 
         function applyComposerLayout() {
@@ -4618,6 +5368,24 @@
           els.composerLayoutPopover.classList.toggle("open-down", openDown);
           els.composerLayoutPopover.classList.toggle("align-right", alignRight);
           autoResizeTextarea();
+          updateCornerAskPlacement();
+        }
+
+        function updateCornerAskPlacement() {
+          if (!els.cornerAskDock) return;
+          if (activePage !== "chat") {
+            els.cornerAskDock.style.bottom = "";
+            return;
+          }
+          const colRect = els.mainCol.getBoundingClientRect();
+          const wrapRect = els.composerWrap.getBoundingClientRect();
+          const overlapsBottomLeft =
+            wrapRect.width > 0 &&
+            wrapRect.left - colRect.left < 126 &&
+            colRect.bottom - wrapRect.bottom < 72;
+          els.cornerAskDock.style.bottom = overlapsBottomLeft
+            ? `${Math.ceil(colRect.bottom - wrapRect.top + 10)}px`
+            : "";
         }
 
         function applyAppearance() {
@@ -4629,7 +5397,6 @@
           root.style.setProperty("--accent-soft", accent.soft);
 
           let tone = "dark";
-          let bgLabel = copy.customGradLabel;
           const alpha = Math.min(0.85, Math.max(0.1, (state.bgDim ?? 35) / 100));
 
           if (state.bgMode === "nature") {
@@ -4649,7 +5416,6 @@
             els.bgImage.style.objectFit = "cover";
             root.style.setProperty("--bg-canvas", nat.fallback);
             tone = "dark";
-            bgLabel = nat[state.lang];
           } else if (state.bgMode === "image" && state.bgImageData) {
             els.bgTwilightSvg.classList.remove("visible");
             els.bgImage.src = state.bgImageData;
@@ -4659,7 +5425,6 @@
             root.style.setProperty("--bg-canvas", "#0b1120");
             els.bgScrim.style.background = `rgba(8, 12, 20, ${alpha})`;
             tone = "dark";
-            bgLabel = copy.customImgLabel;
           } else {
             els.bgTwilightSvg.classList.remove("visible");
             els.bgImage.classList.remove("visible");
@@ -4671,12 +5436,10 @@
               root.style.setProperty("--bg-canvas", grad);
               const avgLum = (hexLuminance(state.customColorA) + hexLuminance(state.customColorB)) / 2;
               tone = avgLum > 0.52 ? "light" : "dark";
-              bgLabel = copy.customGradLabel;
             } else {
               const preset = BG_PRESETS.find((p) => p.id === state.bgPresetId) || BG_PRESETS[2];
               root.style.setProperty("--bg-canvas", preset.css);
               tone = preset.tone;
-              bgLabel = preset[state.lang];
             }
           }
 
@@ -4684,11 +5447,7 @@
           const displayName = state.assistantName || copy.defaultName;
           document.title = displayName;
           els.topbarTitle.textContent = displayName;
-          els.activeModelLabel.textContent = state.model || "llama3.2:3b";
-          els.activeBgLabel.textContent = bgLabel;
           els.ttsToggleBtn.classList.toggle("active", Boolean(state.autoRead));
-          els.navTtsBtn.classList.toggle("active", Boolean(state.autoRead));
-          els.folderTtsStatus.textContent = state.autoRead ? copy.statusOn : copy.statusOff;
         }
 
         function setLanguage(lang) {
@@ -5063,8 +5822,31 @@
         }
 
         function copyToClipboard(text, message) {
+          const fallbackCopy = () => {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              const ok = document.execCommand("copy");
+              document.body.removeChild(ta);
+              if (ok && message) showToast(message);
+            } catch {
+              // ignore copy failures
+            }
+          };
           if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast(message));
+            navigator.clipboard.writeText(text).then(
+              () => {
+                if (message) showToast(message);
+              },
+              () => fallbackCopy()
+            );
+          } else {
+            fallbackCopy();
           }
         }
 
@@ -5125,6 +5907,10 @@
           const copy = t();
           const text = (explicitText !== undefined ? explicitText : els.promptInput.value).trim();
           if (!text || isSending) return;
+
+          if (activePage !== "chat") {
+            setPage("chat");
+          }
 
           const chat = getActiveChat();
           if (!chat) return;
@@ -5227,6 +6013,9 @@
 
         function updateSendBtn() {
           els.sendBtn.disabled = isSending || !els.promptInput.value.trim();
+          if (els.cornerAskSendBtn && els.cornerAskInput) {
+            els.cornerAskSendBtn.disabled = isSending || !els.cornerAskInput.value.trim();
+          }
         }
 
         function folderIconAndAttachSvg() {
@@ -5242,11 +6031,60 @@
           `;
         }
 
+        function getFolderGroupName(groupId) {
+          const copy = t();
+          if (!groupId || groupId === "default") {
+            return state.folderNameOverrides?.default || copy.defaultTravelHubScope;
+          }
+          const found = (state.customFolders || []).find((f) => f.id === groupId);
+          return state.folderNameOverrides?.[groupId] || found?.name || copy.defaultTravelHubScope;
+        }
+
+        function getSubfolderMeta(folderId) {
+          const copy = t();
+          const builtIn = copy.travelFolders[folderId];
+          if (builtIn) {
+            return {
+              ...builtIn,
+              title: state.folderNameOverrides?.[folderId] || builtIn.title,
+              isCustom: false,
+            };
+          }
+          const customSub = (state.customSubfolders || []).find((s) => s.id === folderId);
+          const fallback = copy.travelFolders.itinerary;
+          return {
+            title: state.folderNameOverrides?.[folderId] || customSub?.name || fallback.title,
+            titleLabel: fallback.titleLabel,
+            titlePh: fallback.titlePh,
+            metaLabel: fallback.metaLabel,
+            metaPh: fallback.metaPh,
+            notesLabel: fallback.notesLabel,
+            notesPh: fallback.notesPh,
+            isCustom: true,
+            parentGroupId: customSub?.parentGroupId || "default",
+          };
+        }
+
+        function getVisibleSubfoldersForGroup(groupId) {
+          const customForGroup = (state.customSubfolders || [])
+            .filter((s) => (s.parentGroupId || "default") === (groupId || "default"))
+            .map((s) => s.id);
+          if (!groupId || groupId === "default") {
+            return [...TRAVEL_FOLDER_ORDER, ...customForGroup];
+          }
+          return customForGroup;
+        }
+
+        function isKnownTravelFolder(folderId) {
+          if (TRAVEL_FOLDER_ORDER.includes(folderId) || folderId === "bucket_list") return true;
+          return (state.customSubfolders || []).some((s) => s.id === folderId);
+        }
+
         function renderTravelSubfolders() {
           const copy = t();
           els.travelSubfoldersList.innerHTML = "";
           for (const id of TRAVEL_FOLDER_ORDER) {
-            const meta = copy.travelFolders[id];
+            const meta = getSubfolderMeta(id);
             const count = (state.travelFolders[id] || []).length;
             const btn = document.createElement("button");
             btn.type = "button";
@@ -5261,48 +6099,114 @@
             btn.onclick = () => openTravelFolder(id);
             els.travelSubfoldersList.appendChild(btn);
           }
+
+          // Also render default-group custom subfolders + custom folders
+          const defaultCustomSubs = (state.customSubfolders || []).filter((s) => (s.parentGroupId || "default") === "default");
+          for (const sub of defaultCustomSubs) {
+            const meta = getSubfolderMeta(sub.id);
+            const count = (state.travelFolders[sub.id] || []).length;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "folder-subitem" + (activePage === "travel" && state.activeTravelFolder === sub.id ? " active" : "");
+            btn.innerHTML = `
+              <span class="folder-subitem-left">
+                ${folderIconAndAttachSvg()}
+                <span class="folder-subitem-title">${escapeHtml(meta.title)}</span>
+              </span>
+              ${count > 0 ? `<span class="folder-subitem-count">${count}</span>` : ""}
+            `;
+            btn.onclick = () => openTravelFolder(sub.id);
+            els.travelSubfoldersList.appendChild(btn);
+          }
+
+          els.customFoldersNavList.innerHTML = "";
+          for (const folder of state.customFolders || []) {
+            const fName = getFolderGroupName(folder.id);
+            const childSubs = (state.customSubfolders || []).filter((s) => s.parentGroupId === folder.id);
+            const fBtn = document.createElement("button");
+            fBtn.type = "button";
+            fBtn.className = "folder-subitem" + (activePage === "travel" && state.activeFolderGroup === folder.id ? " active" : "");
+            fBtn.innerHTML = `
+              <span class="folder-subitem-left">
+                <span class="folder-subitem-icons" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="2">
+                    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </span>
+                <span class="folder-subitem-title">${escapeHtml(fName)}</span>
+              </span>
+              ${childSubs.length > 0 ? `<span class="folder-subitem-count">${childSubs.length}</span>` : ""}
+            `;
+            fBtn.onclick = () => openFolderGroup(folder.id);
+            els.customFoldersNavList.appendChild(fBtn);
+          }
+
+          const bucketCount = (state.travelFolders?.bucket_list || []).length;
+          els.folderBucketCount.textContent = bucketCount > 0 ? String(bucketCount) : "";
+          els.navBucketBtn.classList.toggle("active", activePage === "travel" && state.activeTravelFolder === "bucket_list");
         }
 
         function renderPendingFiles() {
+          const copy = t();
           els.travelPendingFiles.innerHTML = "";
           pendingTravelFiles.forEach((file, idx) => {
-            const chip = document.createElement("span");
-            chip.className = "travel-file-chip";
-            chip.innerHTML = `
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
-              </svg>
-              <span>${escapeHtml(file.name)}</span>
+            const card = document.createElement("div");
+            card.className = "travel-pending-att-card";
+
+            const top = document.createElement("div");
+            top.className = "travel-pending-att-top";
+            top.innerHTML = `
+              <span style="display:inline-flex;align-items:center;gap:6px;min-width:0;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;color:var(--accent);">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                </svg>
+                <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(file.name)}</span>
+              </span>
             `;
+
             const rm = document.createElement("button");
             rm.type = "button";
             rm.style.border = "0";
             rm.style.background = "transparent";
             rm.style.cursor = "pointer";
-            rm.style.padding = "0 2px";
+            rm.style.padding = "0 4px";
+            rm.style.color = "var(--text-muted)";
             rm.textContent = "×";
             rm.onclick = () => {
               pendingTravelFiles.splice(idx, 1);
               renderPendingFiles();
             };
-            chip.appendChild(rm);
-            els.travelPendingFiles.appendChild(chip);
+            top.appendChild(rm);
+
+            const titleInput = document.createElement("input");
+            titleInput.type = "text";
+            titleInput.className = "field-input travel-att-title-input";
+            titleInput.value = file.title || "";
+            titleInput.placeholder = copy.attTitlePh;
+            titleInput.oninput = (ev) => {
+              file.title = ev.target.value;
+            };
+
+            card.appendChild(top);
+            card.appendChild(titleInput);
+            els.travelPendingFiles.appendChild(card);
           });
         }
 
         function buildJourneyShareText() {
           const copy = t();
-          const lines = [`# ${state.assistantName || copy.defaultName} — ${copy.travelFolders.share.title}\n`];
-          for (const id of TRAVEL_FOLDER_ORDER) {
+          const lines = [`# ${state.assistantName || copy.defaultName} — ${getFolderGroupName(state.activeFolderGroup)}\n`];
+          const ids = [...getVisibleSubfoldersForGroup(state.activeFolderGroup), "bucket_list"];
+          for (const id of ids) {
             const list = state.travelFolders[id] || [];
             if (list.length === 0) continue;
-            lines.push(`## ${copy.travelFolders[id].title}`);
+            lines.push(`## ${getSubfolderMeta(id).title}`);
             for (const item of list) {
               const parts = [item.title];
               if (item.meta) parts.push(item.meta);
               if (item.notes) parts.push(item.notes);
               if (Array.isArray(item.attachments) && item.attachments.length > 0) {
-                parts.push(`[${item.attachments.map((a) => a.name).join(", ")}]`);
+                parts.push(`[${item.attachments.map((a) => a.title || a.name).join(", ")}]`);
               }
               lines.push(`- ${parts.join(" · ")}`);
             }
@@ -5311,12 +6215,62 @@
           return lines.join("\n");
         }
 
-        function renderTravelFolderPage() {
+        function populateFolderScopeSelect() {
+          const copy = t();
+          els.travelFolderScopeSelect.innerHTML = "";
+          const defOpt = document.createElement("option");
+          defOpt.value = "default";
+          defOpt.textContent = getFolderGroupName("default");
+          els.travelFolderScopeSelect.appendChild(defOpt);
+
+          for (const f of state.customFolders || []) {
+            const opt = document.createElement("option");
+            opt.value = f.id;
+            opt.textContent = getFolderGroupName(f.id);
+            els.travelFolderScopeSelect.appendChild(opt);
+          }
+
+          if (!state.activeFolderGroup || (state.activeFolderGroup !== "default" && !(state.customFolders || []).some((f) => f.id === state.activeFolderGroup))) {
+            state.activeFolderGroup = "default";
+          }
+          els.travelFolderScopeSelect.value = state.activeFolderGroup;
+        }
+
+        function populateRenameTargetSelect() {
           const copy = t();
           const folderId = state.activeTravelFolder || "itinerary";
-          const cfg = copy.travelFolders[folderId] || copy.travelFolders.itinerary;
+          const groupId = state.activeFolderGroup || "default";
+          els.renameTargetSelect.innerHTML = "";
 
-          els.travelPageTitle.textContent = cfg.title;
+          const subOpt = document.createElement("option");
+          subOpt.value = "subfolder";
+          subOpt.textContent = `${getSubfolderMeta(folderId).title}`;
+          els.renameTargetSelect.appendChild(subOpt);
+
+          const fldOpt = document.createElement("option");
+          fldOpt.value = "folder";
+          fldOpt.textContent = `${getFolderGroupName(groupId)}`;
+          els.renameTargetSelect.appendChild(fldOpt);
+
+          els.renameTargetSelect.value = "subfolder";
+        }
+
+        function renderTravelFolderPage() {
+          const copy = t();
+          let folderId = state.activeTravelFolder || "itinerary";
+          if (!isKnownTravelFolder(folderId)) {
+            folderId = "itinerary";
+            state.activeTravelFolder = folderId;
+          }
+
+          populateFolderScopeSelect();
+          populateRenameTargetSelect();
+
+          const cfg = getSubfolderMeta(folderId);
+          els.travelPageTitle.textContent =
+            folderId === "bucket_list"
+              ? cfg.title
+              : `${getFolderGroupName(state.activeFolderGroup)} · ${cfg.title}`;
           els.lblTravelTitle.textContent = cfg.titleLabel;
           els.travelEntryTitle.placeholder = cfg.titlePh;
           els.lblTravelMeta.textContent = cfg.metaLabel;
@@ -5327,11 +6281,15 @@
             folderId === "photos_videos"
               ? "image/*,video/*"
               : "image/*,video/*,.pdf,.doc,.docx,.txt";
-          els.travelSharePackBtn.style.display = folderId === "share" ? "inline-flex" : "none";
+          els.travelSharePackBtn.style.display = folderId !== "bucket_list" ? "inline-flex" : "none";
 
           els.travelFolderTabs.innerHTML = "";
-          for (const id of TRAVEL_FOLDER_ORDER) {
-            const tabCfg = copy.travelFolders[id];
+          const visibleSubIds =
+            folderId === "bucket_list"
+              ? ["bucket_list"]
+              : getVisibleSubfoldersForGroup(state.activeFolderGroup);
+          for (const id of visibleSubIds) {
+            const tabCfg = getSubfolderMeta(id);
             const count = (state.travelFolders[id] || []).length;
             const tab = document.createElement("button");
             tab.type = "button";
@@ -5469,30 +6427,39 @@
               for (const att of item.attachments) {
                 const media = document.createElement("div");
                 media.className = "travel-media-item";
+                const attLabel = att.title && att.title.trim() ? att.title.trim() : att.name;
                 const src = runtimeBlobUrls.get(att.id) || att.dataUrl || "";
                 if (att.type && att.type.startsWith("image/") && src) {
                   const img = document.createElement("img");
                   img.src = src;
-                  img.alt = att.name;
+                  img.alt = attLabel;
                   img.referrerPolicy = "no-referrer";
                   media.appendChild(img);
+                  const cap = document.createElement("div");
+                  cap.className = "travel-media-caption";
+                  cap.textContent = attLabel;
+                  media.appendChild(cap);
                 } else if (att.type && att.type.startsWith("video/") && src) {
                   const vid = document.createElement("video");
                   vid.src = src;
                   vid.controls = true;
                   vid.playsInline = true;
                   media.appendChild(vid);
+                  const cap = document.createElement("div");
+                  cap.className = "travel-media-caption";
+                  cap.textContent = attLabel;
+                  media.appendChild(cap);
                 } else if (src) {
                   const a = document.createElement("a");
                   a.className = "travel-file-link";
                   a.href = src;
                   a.download = att.name;
-                  a.textContent = `📎 ${att.name}`;
+                  a.textContent = `📎 ${attLabel}`;
                   media.appendChild(a);
                 } else {
                   const span = document.createElement("span");
                   span.className = "travel-file-link";
-                  span.textContent = `📎 ${att.name}`;
+                  span.textContent = `📎 ${attLabel}`;
                   media.appendChild(span);
                 }
                 grid.appendChild(media);
@@ -5504,11 +6471,142 @@
           }
         }
 
+        function openFolderGroup(groupId) {
+          state.activeFolderGroup = groupId || "default";
+          const subs = getVisibleSubfoldersForGroup(state.activeFolderGroup);
+          if (subs.length > 0) {
+            state.activeTravelFolder = subs[0];
+          }
+          saveState();
+          setPage("travel");
+        }
+
         function openTravelFolder(folderId) {
-          if (!TRAVEL_FOLDER_ORDER.includes(folderId)) return;
+          if (!isKnownTravelFolder(folderId)) return;
+          if (TRAVEL_FOLDER_ORDER.includes(folderId)) {
+            state.activeFolderGroup = "default";
+          } else if (folderId !== "bucket_list") {
+            const customSub = (state.customSubfolders || []).find((s) => s.id === folderId);
+            if (customSub) state.activeFolderGroup = customSub.parentGroupId || "default";
+          }
           state.activeTravelFolder = folderId;
           saveState();
           setPage("travel");
+        }
+
+        function renderSearchFolders() {
+          const copy = t();
+          const q = (els.folderSearchInput.value || "").trim().toLowerCase();
+          const results = [];
+
+          // 1. Folders & Subfolders
+          const addFolderCard = (title, subtitle, onOpen, kind) => {
+            results.push({ title, subtitle, kind, onOpen });
+          };
+
+          if (activeSearchFilter === "all" || activeSearchFilter === "folders") {
+            const defName = getFolderGroupName("default");
+            if (!q || defName.toLowerCase().includes(q)) {
+              addFolderCard(defName, `${TRAVEL_FOLDER_ORDER.length} subfolders`, () => openFolderGroup("default"), copy.searchFilterFolders);
+            }
+            for (const cf of state.customFolders || []) {
+              const cfName = getFolderGroupName(cf.id);
+              if (!q || cfName.toLowerCase().includes(q)) {
+                const count = (state.customSubfolders || []).filter((s) => s.parentGroupId === cf.id).length;
+                addFolderCard(cfName, `${count} subfolders`, () => openFolderGroup(cf.id), copy.searchFilterFolders);
+              }
+            }
+            for (const id of [...TRAVEL_FOLDER_ORDER, ...(state.customSubfolders || []).map((s) => s.id)]) {
+              const meta = getSubfolderMeta(id);
+              const count = (state.travelFolders[id] || []).length;
+              if (!q || meta.title.toLowerCase().includes(q)) {
+                addFolderCard(meta.title, `${count} ${copy.travelEntriesCount}`, () => openTravelFolder(id), copy.searchFilterFolders);
+              }
+            }
+          }
+
+          // 2. Travel entries & titled attachments
+          const searchableSubIds = [...TRAVEL_FOLDER_ORDER, ...(state.customSubfolders || []).map((s) => s.id), "bucket_list"];
+          for (const subId of searchableSubIds) {
+            const isBucket = subId === "bucket_list";
+            if (activeSearchFilter === "bucket" && !isBucket) continue;
+            if (activeSearchFilter === "website") continue;
+            if (activeSearchFilter === "folders" && isBucket) continue;
+
+            const entries = state.travelFolders[subId] || [];
+            const subTitle = getSubfolderMeta(subId).title;
+            for (const item of entries) {
+              const atts = Array.isArray(item.attachments) ? item.attachments : [];
+              const attTitles = atts.map((a) => `${a.title || ""} ${a.name || ""}`).join(" ");
+              const hay = `${subTitle} ${item.title || ""} ${item.meta || ""} ${item.notes || ""} ${attTitles}`.toLowerCase();
+
+              if (activeSearchFilter === "attachments") {
+                if (atts.length === 0) continue;
+                const attHay = `${subTitle} ${item.title || ""} ${attTitles}`.toLowerCase();
+                if (!q || attHay.includes(q)) {
+                  const attLabels = atts.map((a) => a.title || a.name).join(" · ");
+                  addFolderCard(
+                    `${attLabels}`,
+                    `${subTitle} · ${item.title}`,
+                    () => openTravelFolder(subId),
+                    copy.searchFilterAttachments
+                  );
+                }
+              } else if (!q || hay.includes(q)) {
+                if (isBucket || q) {
+                  addFolderCard(
+                    item.title,
+                    [subTitle, item.meta, atts.map((a) => a.title || a.name).join(", ")].filter(Boolean).join(" · "),
+                    () => openTravelFolder(subId),
+                    isBucket ? copy.bucketListBtn : subTitle
+                  );
+                }
+              }
+            }
+          }
+
+          // 3. Bucket list folder itself when on bucket/all filter
+          if ((activeSearchFilter === "all" || activeSearchFilter === "bucket") && !q) {
+            const bMeta = getSubfolderMeta("bucket_list");
+            const bCount = (state.travelFolders.bucket_list || []).length;
+            addFolderCard(bMeta.title, `${bCount} ${copy.travelEntriesCount}`, () => openTravelFolder("bucket_list"), copy.bucketListBtn);
+          }
+
+          // 4. Website links
+          if (activeSearchFilter === "all" || activeSearchFilter === "website") {
+            for (const link of state.websiteLinks || []) {
+              const catTitle = copy.websiteCategories[link.category]?.title || copy.websiteBtn;
+              const hay = `${catTitle} ${link.title || ""} ${link.url || ""} ${link.notes || ""}`.toLowerCase();
+              if (!q || hay.includes(q)) {
+                addFolderCard(link.title, `${catTitle} · ${link.url}`, () => openWebsiteCategory(link.category), copy.websiteBtn);
+              }
+            }
+          }
+
+          els.folderSearchSummary.textContent = `${results.length} ${copy.searchFilterAll.toLowerCase()}`;
+          els.folderSearchResults.innerHTML = "";
+          if (results.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "field-hint";
+            empty.textContent = copy.searchEmpty;
+            els.folderSearchResults.appendChild(empty);
+            return;
+          }
+
+          for (const res of results) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "search-result-card";
+            card.innerHTML = `
+              <div style="min-width:0;flex:1;">
+                <div class="travel-entry-title">${escapeHtml(res.title)}</div>
+                <div class="travel-entry-meta">${escapeHtml(res.subtitle)}</div>
+              </div>
+              <span class="website-badge">${escapeHtml(res.kind)}</span>
+            `;
+            card.onclick = res.onOpen;
+            els.folderSearchResults.appendChild(card);
+          }
         }
 
         function toggleNewSubfolders(force) {
@@ -5960,11 +7058,64 @@
           }
         }
 
-        function setPage(page) {
+        function captureSectionSnapshot(page = activePage) {
+          return {
+            page,
+            activeTravelFolder: state.activeTravelFolder,
+            activeFolderGroup: state.activeFolderGroup,
+            activeWebsiteCategory: state.activeWebsiteCategory,
+          };
+        }
+
+        function sameSectionSnapshot(a, b) {
+          if (!a || !b || a.page !== b.page) return false;
+          if (a.page === "travel") {
+            return (
+              a.activeTravelFolder === b.activeTravelFolder &&
+              a.activeFolderGroup === b.activeFolderGroup
+            );
+          }
+          if (a.page === "website") {
+            return a.activeWebsiteCategory === b.activeWebsiteCategory;
+          }
+          return true;
+        }
+
+        function goToPreviousSection() {
+          if (sectionHistory.length === 0) {
+            if (activePage !== "chat") {
+              setPage("chat", { skipHistory: true });
+            } else {
+              showToast(t().noPreviousSection);
+            }
+            return;
+          }
+          const prev = sectionHistory.pop();
+          if (prev.activeFolderGroup) state.activeFolderGroup = prev.activeFolderGroup;
+          if (prev.activeTravelFolder) state.activeTravelFolder = prev.activeTravelFolder;
+          if (prev.activeWebsiteCategory) state.activeWebsiteCategory = prev.activeWebsiteCategory;
+          saveState();
+          setPage(prev.page, { skipHistory: true });
+        }
+
+        function setPage(page, options = {}) {
+          const nextSnapshot = captureSectionSnapshot(page);
+          if (
+            !options.skipHistory &&
+            currentSectionSnapshot &&
+            !sameSectionSnapshot(currentSectionSnapshot, nextSnapshot)
+          ) {
+            sectionHistory.push({ ...currentSectionSnapshot });
+            if (sectionHistory.length > 30) {
+              sectionHistory.shift();
+            }
+          }
+
           activePage = page;
           els.chatInner.style.display = page === "chat" ? "flex" : "none";
           els.composerWrap.style.display = page === "chat" ? "block" : "none";
           els.pageHistory.style.display = page === "history" ? "flex" : "none";
+          els.pageSearchFolders.style.display = page === "search" ? "flex" : "none";
           els.pageBackground.style.display = page === "background" ? "flex" : "none";
           els.pageSettings.style.display = page === "settings" ? "flex" : "none";
           els.pageTravelFolder.style.display = page === "travel" ? "flex" : "none";
@@ -5973,22 +7124,27 @@
           els.pageAccount.style.display = page === "account" ? "flex" : "none";
 
           els.navHistoryBtn.classList.toggle("active", page === "history");
+          els.navSearchFoldersBtn.classList.toggle("active", page === "search");
           els.navBgBtn.classList.toggle("active", page === "background");
           els.navAccountBtn.classList.toggle("active", page === "account");
           els.navSettingsBtn.classList.toggle("active", page === "settings");
-          els.navNewBtn.classList.toggle("active", page === "travel");
+          els.navNewBtn.classList.toggle("active", page === "travel" && state.activeTravelFolder !== "bucket_list");
+          els.navBucketBtn.classList.toggle("active", page === "travel" && state.activeTravelFolder === "bucket_list");
           els.navTranslateBtn.classList.toggle("active", page === "translate" || Boolean(state.aiTranslateChat));
           els.navWebsiteBtn.classList.toggle("active", page === "website");
 
           if (page === "history") renderSidebar();
+          if (page === "search") renderSearchFolders();
           if (page === "background" || page === "settings") renderCustomizerControls();
           if (page === "travel") renderTravelFolderPage();
           if (page === "translate") renderTranslateControls();
           if (page === "website") renderWebsitePage();
           if (page === "account") renderAccountStatus();
           if (page === "chat") applyComposerLayout();
+          else updateCornerAskPlacement();
           renderWebsiteSubfolders();
           renderTravelSubfolders();
+          currentSectionSnapshot = captureSectionSnapshot(page);
           els.chatScroll.scrollTop = 0;
           toggleFolder(false);
           toggleComposerPopover(false);
@@ -6072,6 +7228,7 @@
           }
           dragSession = null;
           saveState();
+          updateCornerAskPlacement();
         };
         els.composerDragBtn.addEventListener("pointerup", endDrag);
         els.composerDragBtn.addEventListener("pointercancel", endDrag);
@@ -6087,12 +7244,16 @@
           if (!els.composerWrap.contains(e.target)) {
             toggleComposerPopover(false);
           }
+          if (els.cornerAskDock && !els.cornerAskDock.contains(e.target)) {
+            toggleCornerAsk(false);
+          }
         });
 
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
             toggleFolder(false);
             toggleComposerPopover(false);
+            toggleCornerAsk(false);
           }
         });
 
@@ -6105,20 +7266,170 @@
         };
 
         document.querySelectorAll(".nav-back-btn").forEach((btn) => {
-          btn.addEventListener("click", () => setPage("chat"));
+          btn.addEventListener("click", () => goToPreviousSection());
         });
 
         els.navHistoryBtn.onclick = () => setPage(activePage === "history" ? "chat" : "history");
+        els.navSearchFoldersBtn.onclick = () => {
+          setPage(activePage === "search" ? "chat" : "search");
+          if (activePage === "search") els.folderSearchInput.focus();
+        };
+        els.searchOpenHistoryBtn.onclick = () => setPage("history");
+        els.folderSearchInput.oninput = () => renderSearchFolders();
+        document.querySelectorAll("[data-search-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeSearchFilter = btn.getAttribute("data-search-filter") || "all";
+            document.querySelectorAll("[data-search-filter]").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            renderSearchFolders();
+          });
+        });
+
         els.navNewBtn.onclick = (e) => {
           e.stopPropagation();
           toggleNewSubfolders();
         };
+        els.navCreateFolderBtn.onclick = () => {
+          if (state.activeTravelFolder === "bucket_list") state.activeTravelFolder = "itinerary";
+          setPage("travel");
+          els.newFolderNameInput.focus();
+        };
+        els.navBucketBtn.onclick = () => openTravelFolder("bucket_list");
         els.navNewChatBtn.onclick = createNewChat;
+
+        els.travelFolderScopeSelect.onchange = (e) => {
+          openFolderGroup(e.target.value);
+        };
+
+        els.renameFolderToggleBtn.onclick = () => {
+          const showing = els.renameFolderInline.style.display !== "none";
+          if (showing) {
+            els.renameFolderInline.style.display = "none";
+            return;
+          }
+          populateRenameTargetSelect();
+          const target = els.renameTargetSelect.value;
+          els.renameFolderInput.value =
+            target === "folder"
+              ? getFolderGroupName(state.activeFolderGroup)
+              : getSubfolderMeta(state.activeTravelFolder).title;
+          els.renameFolderInline.style.display = "flex";
+          els.renameFolderInput.focus();
+        };
+
+        els.renameTargetSelect.onchange = () => {
+          const target = els.renameTargetSelect.value;
+          els.renameFolderInput.value =
+            target === "folder"
+              ? getFolderGroupName(state.activeFolderGroup)
+              : getSubfolderMeta(state.activeTravelFolder).title;
+          els.renameFolderInput.focus();
+        };
+
+        els.renameFolderCancelBtn.onclick = () => {
+          els.renameFolderInline.style.display = "none";
+        };
+
+        els.renameFolderSaveBtn.onclick = () => {
+          const nextName = els.renameFolderInput.value.trim();
+          if (!nextName) return;
+          if (!state.folderNameOverrides || typeof state.folderNameOverrides !== "object") {
+            state.folderNameOverrides = {};
+          }
+          if (els.renameTargetSelect.value === "folder") {
+            const gId = state.activeFolderGroup || "default";
+            state.folderNameOverrides[gId] = nextName;
+            const customFld = (state.customFolders || []).find((f) => f.id === gId);
+            if (customFld) customFld.name = nextName;
+          } else {
+            const sId = state.activeTravelFolder || "itinerary";
+            state.folderNameOverrides[sId] = nextName;
+            const customSub = (state.customSubfolders || []).find((s) => s.id === sId);
+            if (customSub) customSub.name = nextName;
+          }
+          els.renameFolderInline.style.display = "none";
+          saveState();
+          renderTravelSubfolders();
+          renderTravelFolderPage();
+          showToast(t().folderRenamedToast);
+        };
+
+        els.createFolderBtn.onclick = () => {
+          const name = els.newFolderNameInput.value.trim();
+          if (!name) {
+            els.newFolderNameInput.focus();
+            return;
+          }
+          const copy = t();
+          const newFolderId = "cf_" + uid();
+          const starterSubId = "cs_" + uid();
+          if (!Array.isArray(state.customFolders)) state.customFolders = [];
+          if (!Array.isArray(state.customSubfolders)) state.customSubfolders = [];
+          state.customFolders.push({ id: newFolderId, name, createdAt: Date.now() });
+          state.customSubfolders.push({
+            id: starterSubId,
+            parentGroupId: newFolderId,
+            name: copy.travelFolders.itinerary.title,
+            createdAt: Date.now(),
+          });
+          state.travelFolders[starterSubId] = [];
+          state.activeFolderGroup = newFolderId;
+          state.activeTravelFolder = starterSubId;
+          els.newFolderNameInput.value = "";
+          saveState();
+          renderTravelSubfolders();
+          renderTravelFolderPage();
+          showToast(copy.folderCreatedToast);
+        };
+
+        els.createSubfolderBtn.onclick = () => {
+          const name = els.newSubfolderNameInput.value.trim();
+          if (!name) {
+            els.newSubfolderNameInput.focus();
+            return;
+          }
+          const newSubId = "cs_" + uid();
+          const parentGroupId = state.activeFolderGroup || "default";
+          if (!Array.isArray(state.customSubfolders)) state.customSubfolders = [];
+          state.customSubfolders.push({ id: newSubId, parentGroupId, name, createdAt: Date.now() });
+          state.travelFolders[newSubId] = [];
+          state.activeTravelFolder = newSubId;
+          els.newSubfolderNameInput.value = "";
+          saveState();
+          renderTravelSubfolders();
+          renderTravelFolderPage();
+          showToast(t().subfolderCreatedToast);
+        };
+
+        els.newFolderNameInput.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            els.createFolderBtn.click();
+          }
+        };
+
+        els.newSubfolderNameInput.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            els.createSubfolderBtn.click();
+          }
+        };
+
+        els.renameFolderInput.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            els.renameFolderSaveBtn.click();
+          } else if (e.key === "Escape") {
+            els.renameFolderCancelBtn.click();
+          }
+        };
 
         els.travelFileInput.onchange = async (e) => {
           const files = Array.from(e.target.files || []);
           for (const file of files) {
             const attId = uid();
+            const defaultTitle = file.name.replace(/\.[^/.]+$/, "");
             const isImg = file.type.startsWith("image/");
             const isVid = file.type.startsWith("video/");
             if (isImg) {
@@ -6142,7 +7453,7 @@
                 reader.onerror = () => resolve("");
                 reader.readAsDataURL(file);
               });
-              pendingTravelFiles.push({ id: attId, name: file.name, type: file.type, dataUrl });
+              pendingTravelFiles.push({ id: attId, title: defaultTitle, name: file.name, type: file.type, dataUrl });
             } else if (!isVid && file.size <= 350 * 1024) {
               const dataUrl = await new Promise((resolve) => {
                 const reader = new FileReader();
@@ -6150,11 +7461,11 @@
                 reader.onerror = () => resolve("");
                 reader.readAsDataURL(file);
               });
-              pendingTravelFiles.push({ id: attId, name: file.name, type: file.type, dataUrl });
+              pendingTravelFiles.push({ id: attId, title: defaultTitle, name: file.name, type: file.type, dataUrl });
             } else {
               const blobUrl = URL.createObjectURL(file);
               runtimeBlobUrls.set(attId, blobUrl);
-              pendingTravelFiles.push({ id: attId, name: file.name, type: file.type, dataUrl: "" });
+              pendingTravelFiles.push({ id: attId, title: defaultTitle, name: file.name, type: file.type, dataUrl: "" });
             }
           }
           els.travelFileInput.value = "";
@@ -6174,7 +7485,7 @@
             title,
             meta: els.travelEntryMeta.value.trim(),
             notes: els.travelEntryNotes.value.trim(),
-            attachments: pendingTravelFiles.slice(),
+            attachments: pendingTravelFiles.map((f) => ({ ...f, title: (f.title || "").trim() || f.name })),
             done: false,
             createdAt: Date.now(),
           });
@@ -6206,7 +7517,7 @@
         els.travelAskBtn.onclick = () => {
           const copy = t();
           const folderId = state.activeTravelFolder || "itinerary";
-          const cfg = copy.travelFolders[folderId] || copy.travelFolders.itinerary;
+          const cfg = getSubfolderMeta(folderId);
           const entries = state.travelFolders[folderId] || [];
           const summary = entries.slice(0, 5).map((e) => e.title).join(", ");
           const seed = summary
@@ -6220,9 +7531,8 @@
         };
 
         els.travelTranslateBtn.onclick = () => {
-          const copy = t();
           const folderId = state.activeTravelFolder || "itinerary";
-          const cfg = copy.travelFolders[folderId] || copy.travelFolders.itinerary;
+          const cfg = getSubfolderMeta(folderId);
           const entries = state.travelFolders[folderId] || [];
           const text = entries.length
             ? entries
@@ -6233,14 +7543,14 @@
           openTranslateWithText(text, entries.length > 0);
         };
 
-        els.navMicBtn.onclick = () => {
-          if (activePage !== "chat") setPage("chat");
-          toggleFolder(false);
-          els.micBtn.click();
-        };
-        els.navTtsBtn.onclick = () => els.ttsToggleBtn.click();
         els.navTranslateBtn.onclick = () => setPage(activePage === "translate" ? "chat" : "translate");
         els.navAccountBtn.onclick = () => setPage(activePage === "account" ? "chat" : "account");
+        els.navDeleteAccountBtn.onclick = () => {
+          setPage("account");
+          els.accountDeleteZone.scrollIntoView({ behavior: "smooth", block: "center" });
+          const snap = window.spiritAuth?.getState();
+          if (snap && snap.uid) els.deleteConfirmInput.focus();
+        };
         els.navBgBtn.onclick = () => setPage(activePage === "background" ? "chat" : "background");
         els.navBgUploadBtn.onclick = () => {
           setPage("background");
@@ -6322,33 +7632,45 @@
           saveState();
           renderTranslateHistory();
         };
-        els.translateMicBtn.onclick = () => {
+          els.translateSourceInput.onkeydown = (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+              e.preventDefault();
+              runAiTranslation();
+            }
+          };
+          els.translateMicBtn.onclick = () => {
           const copy = t();
           const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SpeechRec) {
             showToast(copy.micUnsupported);
             return;
           }
-          const rec = new SpeechRec();
-          const srcObj = getLanguageObj(state.translateSource);
-          rec.lang = srcObj ? srcObj.speech : state.lang === "es" ? "es-ES" : "en-US";
-          rec.interimResults = true;
-          rec.onstart = () => {
-            els.translateMicBtn.classList.add("active");
-            els.translateMicLabel.textContent = copy.listeningBtn;
-          };
-          rec.onresult = (ev) => {
-            let txt = "";
-            for (let i = 0; i < ev.results.length; i++) {
-              txt += ev.results[i][0].transcript;
-            }
-            els.translateSourceInput.value = txt.trim();
-          };
-          rec.onerror = rec.onend = () => {
+          try {
+            const rec = new SpeechRec();
+            const srcObj = getLanguageObj(state.translateSource);
+            rec.lang = srcObj ? srcObj.speech : state.lang === "es" ? "es-ES" : "en-US";
+            rec.interimResults = true;
+            rec.onstart = () => {
+              els.translateMicBtn.classList.add("active");
+              els.translateMicLabel.textContent = copy.listeningBtn;
+            };
+            rec.onresult = (ev) => {
+              let txt = "";
+              for (let i = 0; i < ev.results.length; i++) {
+                txt += ev.results[i][0].transcript;
+              }
+              els.translateSourceInput.value = txt.trim();
+            };
+            rec.onerror = rec.onend = () => {
+              els.translateMicBtn.classList.remove("active");
+              els.translateMicLabel.textContent = t().translateSpeak;
+            };
+            rec.start();
+          } catch {
             els.translateMicBtn.classList.remove("active");
             els.translateMicLabel.textContent = t().translateSpeak;
-          };
-          rec.start();
+            showToast(copy.micUnsupported);
+          }
         };
 
         els.navWebsiteBtn.onclick = (e) => {
@@ -6474,7 +7796,10 @@
         };
 
         function handleBgPictureFile(file) {
-          if (!file || !file.type.startsWith("image/")) return;
+          if (!file || !file.type.startsWith("image/")) {
+            showToast(state.lang === "es" ? "Selecciona una imagen válida." : "Please select a valid image file.");
+            return;
+          }
           const reader = new FileReader();
           reader.onload = () => {
             const img = new Image();
@@ -6493,8 +7818,10 @@
               renderCustomizerControls();
               showToast(t().imgSaved);
             };
+            img.onerror = () => showToast(state.lang === "es" ? "No se pudo leer esa imagen." : "Could not load that image file.");
             img.src = String(reader.result);
           };
+          reader.onerror = () => showToast(state.lang === "es" ? "No se pudo leer esa imagen." : "Could not read that image file.");
           reader.readAsDataURL(file);
         }
 
@@ -6531,6 +7858,7 @@
 
         els.bgFileInput.onchange = (e) => {
           const file = e.target.files?.[0];
+          els.bgFileInput.value = "";
           if (file) handleBgPictureFile(file);
         };
 
@@ -6621,46 +7949,44 @@
             recognition.stop();
             return;
           }
-          recognition = new SpeechRec();
-          recognition.lang = state.lang === "es" ? "es-ES" : "en-US";
-          recognition.interimResults = true;
-          recognition.onstart = () => {
-            isListening = true;
-            els.micBtn.classList.add("active");
-            els.navMicBtn.classList.add("active");
-            els.micLabel.textContent = t().listeningBtn;
-            els.topbarMicLabel.textContent = t().listeningBtn;
-            els.folderMicStatus.textContent = t().statusOn;
-          };
-          recognition.onresult = (ev) => {
-            let finalStr = "";
-            let interimStr = "";
-            for (let i = 0; i < ev.results.length; i++) {
-              const transcript = ev.results[i][0].transcript;
-              if (ev.results[i].isFinal) finalStr += transcript;
-              else interimStr += transcript;
-            }
-            els.promptInput.value = (finalStr || interimStr).trim();
-            autoResizeTextarea();
-            updateSendBtn();
-          };
-          recognition.onerror = () => {
+          try {
+            recognition = new SpeechRec();
+            recognition.lang = state.lang === "es" ? "es-ES" : "en-US";
+            recognition.interimResults = true;
+            recognition.onstart = () => {
+              isListening = true;
+              els.micBtn.classList.add("active");
+              els.micLabel.textContent = t().listeningBtn;
+            };
+            recognition.onresult = (ev) => {
+              let finalStr = "";
+              let interimStr = "";
+              for (let i = 0; i < ev.results.length; i++) {
+                const transcript = ev.results[i][0].transcript;
+                if (ev.results[i].isFinal) finalStr += transcript;
+                else interimStr += transcript;
+              }
+              els.promptInput.value = (finalStr || interimStr).trim();
+              autoResizeTextarea();
+              updateSendBtn();
+            };
+            recognition.onerror = () => {
+              isListening = false;
+              els.micBtn.classList.remove("active");
+              els.micLabel.textContent = t().voiceBtn;
+            };
+            recognition.onend = () => {
+              isListening = false;
+              els.micBtn.classList.remove("active");
+              els.micLabel.textContent = t().voiceBtn;
+            };
+            recognition.start();
+          } catch {
             isListening = false;
             els.micBtn.classList.remove("active");
-            els.navMicBtn.classList.remove("active");
             els.micLabel.textContent = t().voiceBtn;
-            els.topbarMicLabel.textContent = t().voiceBtn;
-            els.folderMicStatus.textContent = t().statusOff;
-          };
-          recognition.onend = () => {
-            isListening = false;
-            els.micBtn.classList.remove("active");
-            els.navMicBtn.classList.remove("active");
-            els.micLabel.textContent = t().voiceBtn;
-            els.topbarMicLabel.textContent = t().voiceBtn;
-            els.folderMicStatus.textContent = t().statusOff;
-          };
-          recognition.start();
+            showToast(copy.micUnsupported);
+          }
         };
 
         // Account, Login, Password, OTP & Google ID Verification
@@ -6718,6 +8044,21 @@
           if (code === "auth/popup-closed-by-user") {
             return { text: "Google sign-in popup was closed before completing verification." };
           }
+          if (code === "auth/popup-blocked") {
+            return { text: "Sign-in popup was blocked by your browser. Please allow popups for this site and try again." };
+          }
+          if (code === "auth/unauthorized-domain") {
+            return {
+              html: `This domain (<code>${escapeHtml(window.location.hostname)}</code>) is not authorized yet in Firebase Authentication. <a href="${consoleUrl}" target="_blank" rel="noopener noreferrer">Add Authorized Domain in Firebase Console</a>.`,
+              isHtml: true,
+            };
+          }
+          if (code === "auth/too-many-requests") {
+            return { text: "Too many attempts right now. Please wait a moment and try again." };
+          }
+          if (code === "auth/network-request-failed") {
+            return { text: "Network connection error while contacting authentication service. Please check your connection and try again." };
+          }
           if (code === "auth/requires-recent-login") {
             return { text: "For security, please sign out and sign back in before linking a new authentication method." };
           }
@@ -6742,6 +8083,9 @@
             els.folderAccountStatus.textContent = copy.accountStatusSignIn;
             els.accountSignedOutView.style.display = "flex";
             els.accountSignedInView.style.display = "none";
+            els.deleteAccountSignedinBox.style.display = "none";
+            els.deleteAccountSignedoutBox.style.display = "flex";
+            els.reauthBox.style.display = "none";
             return;
           }
 
@@ -6750,9 +8094,16 @@
             : copy.accountStatusPending;
           els.accountSignedOutView.style.display = "none";
           els.accountSignedInView.style.display = "flex";
+          els.deleteAccountSignedinBox.style.display = "flex";
+          els.deleteAccountSignedoutBox.style.display = "none";
 
-          const name = snap.displayName || snap.email || snap.phoneNumber || "S";
-          els.accountAvatarInitial.textContent = name.trim().charAt(0).toUpperCase() || "S";
+          const hasPassword = snap.providers?.includes("password") || (snap.email && !snap.googleVerified);
+          const hasGoogle = snap.googleVerified || snap.providers?.includes("google.com");
+          els.reauthPasswordRow.style.display = hasPassword || !hasGoogle ? "flex" : "none";
+          els.reauthGoogleBtn.style.display = hasGoogle ? "flex" : "none";
+
+          const name = snap.displayName || snap.email || snap.phoneNumber || "T";
+          els.accountAvatarInitial.textContent = name.trim().charAt(0).toUpperCase() || "T";
           els.accountUserName.textContent = name;
           els.accountUserContact.textContent = [snap.email, snap.phoneNumber].filter(Boolean).join(" · ");
 
@@ -7004,12 +8355,202 @@
           setAccountAlert("success", t().msgSignedOut);
         };
 
+        async function executeAccountDeletion() {
+          if (!window.spiritAuth) return;
+          const copy = t();
+          await window.spiritAuth.deleteAccount();
+          els.deleteConfirmInput.value = "";
+          els.reauthPasswordInput.value = "";
+          els.reauthBox.style.display = "none";
+          renderAccountStatus(null);
+          setAccountAlert("success", copy.msgAccountDeleted);
+          showToast(copy.msgAccountDeleted);
+        }
+
+        els.deleteAccountBtn.onclick = async () => {
+          if (!window.spiritAuth) return;
+          const copy = t();
+          if (els.deleteConfirmInput.value.trim().toUpperCase() !== "DELETE") {
+            setAccountAlert("error", copy.errTypeDelete);
+            els.deleteConfirmInput.focus();
+            return;
+          }
+          setAccountAlert("", "");
+          els.deleteAccountBtn.disabled = true;
+          try {
+            await executeAccountDeletion();
+          } catch (err) {
+            if (err?.code === "auth/requires-recent-login") {
+              els.reauthBox.style.display = "flex";
+              setAccountAlert("error", copy.reauthHint);
+            } else {
+              const formatted = formatFirebaseAuthError(err);
+              setAccountAlert("error", formatted.html || formatted.text, Boolean(formatted.isHtml));
+            }
+          } finally {
+            els.deleteAccountBtn.disabled = false;
+          }
+        };
+
+        els.reauthPasswordBtn.onclick = async () => {
+          if (!window.spiritAuth) return;
+          const pass = els.reauthPasswordInput.value;
+          if (!pass) {
+            els.reauthPasswordInput.focus();
+            return;
+          }
+          setAccountAlert("", "");
+          els.reauthPasswordBtn.disabled = true;
+          try {
+            await window.spiritAuth.reauthenticateWithPassword(pass);
+            await executeAccountDeletion();
+          } catch (err) {
+            const formatted = formatFirebaseAuthError(err);
+            setAccountAlert("error", formatted.html || formatted.text, Boolean(formatted.isHtml));
+          } finally {
+            els.reauthPasswordBtn.disabled = false;
+          }
+        };
+
+        els.reauthGoogleBtn.onclick = async () => {
+          if (!window.spiritAuth) return;
+          setAccountAlert("", "");
+          els.reauthGoogleBtn.disabled = true;
+          try {
+            await window.spiritAuth.reauthenticateWithGoogle();
+            await executeAccountDeletion();
+          } catch (err) {
+            const formatted = formatFirebaseAuthError(err);
+            setAccountAlert("error", formatted.html || formatted.text, Boolean(formatted.isHtml));
+          } finally {
+            els.reauthGoogleBtn.disabled = false;
+          }
+        };
+
+        els.clearLocalDataBtn.onclick = () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch {
+            // ignore storage errors
+          }
+          pendingTravelFiles = [];
+          sectionHistory = [];
+          state = defaultState();
+          saveState();
+          applyLanguageTexts();
+          applyAppearance();
+          renderSidebar();
+          renderMessages();
+          setAccountAlert("success", t().msgLocalCleared);
+          showToast(t().msgLocalCleared);
+        };
+
+        function toggleCornerAsk(forceOpen) {
+          if (!els.cornerAskDock || !els.cornerAskBtn) return;
+          const next = typeof forceOpen === "boolean"
+            ? forceOpen
+            : !els.cornerAskDock.classList.contains("open");
+          els.cornerAskDock.classList.toggle("open", next);
+          els.cornerAskBtn.setAttribute("aria-expanded", next ? "true" : "false");
+          if (next && els.cornerAskInput) {
+            setTimeout(() => els.cornerAskInput.focus(), 40);
+          }
+        }
+
+        function submitCornerAsk() {
+          const text = els.cornerAskInput.value.trim();
+          if (!text || isSending) return;
+          els.cornerAskInput.value = "";
+          els.cornerAskInput.style.height = "";
+          updateSendBtn();
+          toggleCornerAsk(false);
+          sendPrompt(text);
+        }
+
+        els.cornerAskBtn.onclick = () => {
+          toggleCornerAsk();
+        };
+
+        els.cornerAskCloseBtn.onclick = () => {
+          toggleCornerAsk(false);
+        };
+
+        els.cornerAskInput.oninput = () => {
+          els.cornerAskInput.style.height = "auto";
+          els.cornerAskInput.style.height = Math.min(130, els.cornerAskInput.scrollHeight) + "px";
+          updateSendBtn();
+        };
+
+        els.cornerAskInput.onkeydown = (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            submitCornerAsk();
+          }
+        };
+
+        els.cornerAskForm.onsubmit = (e) => {
+          e.preventDefault();
+          submitCornerAsk();
+        };
+
+        els.cornerAskMicBtn.onclick = () => {
+          const copy = t();
+          const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRec) {
+            showToast(copy.micUnsupported);
+            return;
+          }
+          if (isCornerMicListening && cornerRecognition) {
+            cornerRecognition.stop();
+            return;
+          }
+          try {
+            cornerRecognition = new SpeechRec();
+            cornerRecognition.lang = state.lang === "es" ? "es-ES" : "en-US";
+            cornerRecognition.interimResults = true;
+            cornerRecognition.onstart = () => {
+              isCornerMicListening = true;
+              els.cornerAskMicBtn.classList.add("active");
+              els.cornerAskMicLabel.textContent = t().listeningBtn;
+            };
+            cornerRecognition.onresult = (ev) => {
+              let finalStr = "";
+              let interimStr = "";
+              for (let i = 0; i < ev.results.length; i++) {
+                const transcript = ev.results[i][0].transcript;
+                if (ev.results[i].isFinal) finalStr += transcript;
+                else interimStr += transcript;
+              }
+              els.cornerAskInput.value = (finalStr || interimStr).trim();
+              els.cornerAskInput.style.height = "auto";
+              els.cornerAskInput.style.height = Math.min(130, els.cornerAskInput.scrollHeight) + "px";
+              updateSendBtn();
+            };
+            cornerRecognition.onerror = () => {
+              isCornerMicListening = false;
+              els.cornerAskMicBtn.classList.remove("active");
+              els.cornerAskMicLabel.textContent = t().voiceBtn;
+            };
+            cornerRecognition.onend = () => {
+              isCornerMicListening = false;
+              els.cornerAskMicBtn.classList.remove("active");
+              els.cornerAskMicLabel.textContent = t().voiceBtn;
+            };
+            cornerRecognition.start();
+          } catch {
+            isCornerMicListening = false;
+            els.cornerAskMicBtn.classList.remove("active");
+            els.cornerAskMicLabel.textContent = t().voiceBtn;
+            showToast(copy.micUnsupported);
+          }
+        };
+
         // Initial render
         applyLanguageTexts();
         applyAppearance();
         renderSidebar();
         renderMessages();
-        setPage("chat");
+        setPage("chat", { skipHistory: true });
         applyComposerLayout();
         updateSendBtn();
         renderAccountStatus();
